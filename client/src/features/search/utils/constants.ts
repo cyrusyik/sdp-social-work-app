@@ -5,8 +5,8 @@ import type { SelectFormDropdownSheetOption } from "@/components/ui/molecules/Se
 import type { SearchTab, SortKey, Status } from "./types";
 
 export const TAB_OPTIONS: SegmentOption<SearchTab>[] = [
-  { label: "表格", value: "forms" },
-  { label: "案主", value: "clients" },
+  { label: "表格", value: "form" },
+  { label: "案主", value: "client" },
 ];
 
 export const STATUS_OPTIONS: ChipOption<Status>[] = [

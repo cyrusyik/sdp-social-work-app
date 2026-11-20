@@ -8,6 +8,7 @@ import {
 import { theme } from "@/theme/theme";
 import { Icon, type IconName } from "@/components/ui/atoms/Icon";
 import { useState } from "react";
+import { AppText } from "./AppText";
 
 type InputProps = TextInputProps & {
   placeholder: string;
@@ -50,34 +51,37 @@ export const Input = ({
   const isFilled = value;
 
   return (
-    <View
-      style={[
-        styles.container,
-        (isFilled || isFocused) && styles.active,
-        isFocused && styles.focused,
-        error && styles.errorStyle,
-      ]}
-    >
-      {icon && iconPosition === "left" ? (
-        <Icon name={icon} color={iconColor} variant={iconVariant} size={iconSize} />
-      ) : null}
-      <TextInput
-        {...props}
-        style={[styles.textInput]}
-        placeholder={placeholder}
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        secureTextEntry={isPassword ? true : false}
-        editable={disabled}
-        placeholderTextColor={disabled ? theme.colors.placeholderInactive : theme.colors.placeholderActive}
-        multiline={multiline}
-        textAlignVertical="top"
-      />
-      {icon && iconPosition === "right" ? (
-        <Icon name={icon} color={iconColor} variant={iconVariant} size={iconSize} />
-      ) : null}
+    <View style={{gap: theme.spacing.sm}}>
+      {label ? (<AppText preset="body2">{label}</AppText>) : (null)}
+      <View
+        style={[
+          styles.container,
+          (isFilled || isFocused) && styles.active,
+          isFocused && styles.focused,
+          error && styles.errorStyle,
+        ]}
+      >
+        {icon && iconPosition === "left" ? (
+          <Icon name={icon} color={iconColor} variant={iconVariant} size={iconSize} />
+        ) : null}
+        <TextInput
+          {...props}
+          style={[styles.textInput]}
+          placeholder={placeholder}
+          value={value}
+          onChangeText={onChangeText}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          secureTextEntry={isPassword ? true : false}
+          editable={disabled}
+          placeholderTextColor={disabled ? theme.colors.placeholderInactive : theme.colors.placeholderActive}
+          multiline={multiline}
+          textAlignVertical="top"
+        />
+        {icon && iconPosition === "right" ? (
+          <Icon name={icon} color={iconColor} variant={iconVariant} size={iconSize} />
+        ) : null}
+      </View>
     </View>
   );
 };

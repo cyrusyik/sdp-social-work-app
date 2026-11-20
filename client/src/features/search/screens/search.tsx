@@ -5,6 +5,11 @@ import { SearchPanel } from "@/features/search/components/SearchPanel";
 import { ResultHeader } from "@/features/search/components/ResultHeader";
 import { useSearch } from "@/features/search/hooks/use-search";
 import { MOCK_FORM_OPTIONS } from "@/features/search/utils/mock-data";
+import { View } from "react-native";
+import Divider from "@/components/ui/atoms/Divider";
+import Input from "@/components/ui/atoms/Input";
+import DateField from "@/components/ui/molecules/DateField";
+import { theme } from "@/theme/theme";
 
 export const SearchScreen = () => {
   const s = useSearch();
@@ -38,9 +43,17 @@ export const SearchScreen = () => {
               onSearch={s.search}
               loading={s.loading}
             >
-              {/* TODO: advanced filters (date range, etc.) */}
+              {s.advancedOpen ? (<View style={{gap: theme.spacing.md}}>
+                <Input
+                  placeholder="輸入關鍵字..."
+                  label="關鍵字"
+                  value={s.advancedKeyword}
+                  onChange={(e) => s.setAdvancedKeyword(e.nativeEvent.text)}
+                />
+                <DateField currentDate=""/>
+              </View>) : (null)}
             </SearchPanel>
-
+            <Divider />
             {s.hasSearched ? (
               <ResultHeader
                 status={s.status}

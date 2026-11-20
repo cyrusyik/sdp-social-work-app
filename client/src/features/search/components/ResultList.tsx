@@ -31,34 +31,40 @@ export const ResultList = ({
   searchType,
 }: ResultListProps) => {
   return (
-    <FlatList
-      data={items}
-      keyExtractor={(item) => item.id}
-      renderItem={({ item }) => (
-        <ResultListItem item={item} onPress={() => onItemPress?.(item)} searchType={searchType}/>
-      )}
-      ListHeaderComponent={<>{header}</>}
-      ListEmptyComponent={
-        loading ? (
-          <View style={styles.center}>
-            <Spinner size="lg" />
-          </View>
-        ) : (
-          undefined
-        )
-      }
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-      onEndReached={onEndReached}
-      onEndReachedThreshold={0.5}
-      keyboardShouldPersistTaps="handled"     // taps on results work while the keyboard is open
-      contentContainerStyle={[styles.content, contentStyle]}
-    />
+    <View style={styles.container}>
+      {header ? <View style={styles.header}>{header}</View> : null}
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ResultListItem item={item} onPress={() => onItemPress?.(item)} searchType={searchType}/>
+        )}
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.center}>
+              <Spinner size="lg" />
+            </View>
+          ) : (
+            undefined
+          )
+        }
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.5}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, contentStyle]}
+        style={styles.list}
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: { flex: 1 },
+  header: { paddingHorizontal: theme.spacing.md },
+  list: { flex: 1 },
   content: { paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.lg },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.stroke },
   center: { paddingVertical: theme.spacing.lg, alignItems: "center" },

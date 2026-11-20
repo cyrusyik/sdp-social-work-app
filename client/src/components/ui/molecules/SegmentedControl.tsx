@@ -151,14 +151,3 @@ const styles = StyleSheet.create({
 });
 
 export default SegmentedControl;
-
-// type SearchTab = "forms" | "clients";
-
-//   const TABS: SegmentOption<SearchTab>[] = [
-//     { label: "表格", value: "forms" },
-//     { label: "案主", value: "clients" },
-//   ];
-
-// const [tab, setTab] = useState<SearchTab>("forms");
-
-//<SegmentedControl options={TABS} value={tab} onChange={setTab} />

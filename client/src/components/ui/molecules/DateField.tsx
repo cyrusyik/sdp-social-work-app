@@ -81,6 +81,7 @@ export const DateField = ({currentDate, error}:DateFieldProps) => {
           accessibilityLabel="日期範圍"
           label="日期範圍"
           onPress={toggleDateRange}
+          checked={dateRange}
         />
       </View>
     </View>

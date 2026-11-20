@@ -10,6 +10,9 @@ export const useSearch = () => {
   const [formId, setFormId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [advancedKeyword, setAdvancedKeyword] = useState("");
+  const [advancedStartDate, setAdvancedStartDate] = useState("");
+  const [advancedEndDate, setAdvancedEndDate] = useState("");
 
   // results + display options
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -58,6 +61,9 @@ export const useSearch = () => {
     status, setStatus,
     sort, setSort,
     visible, loading, hasSearched, error,
+    advancedKeyword, setAdvancedKeyword,
+    advancedStartDate, setAdvancedStartDate,
+    advancedEndDate, setAdvancedEndDate,
     search,
   };
 };

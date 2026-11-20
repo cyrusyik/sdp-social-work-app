@@ -37,7 +37,7 @@ export const ResultHeader = ({
 );
 
 const styles = StyleSheet.create({
-  container: { gap: theme.spacing.sm, paddingBottom: theme.spacing.sm },
+  container: { gap: theme.spacing.lg, paddingTop: theme.spacing.md, paddingBottom: theme.spacing.sm},
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: theme.spacing.sm },
   chips: { flexShrink: 1 },
   count: { fontSize: theme.typography.tagline, color: theme.colors.secondaryText },

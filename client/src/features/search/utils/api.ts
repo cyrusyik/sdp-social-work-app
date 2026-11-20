@@ -7,7 +7,7 @@ export const fetchResults = async ({ tab, formId, query }: SearchParams): Promis
 
   const q = query.trim().toLowerCase();
   return MOCK_RESULTS.filter((r) =>
-    tab === "forms"
+    tab === "form"
       ? !formId || r.formId === formId
       : !q || r.clientName.toLowerCase().includes(q)
   );
