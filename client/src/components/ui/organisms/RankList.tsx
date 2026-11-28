@@ -1,6 +1,7 @@
 // components/ui/organisms/rank-list.tsx
 import { StyleSheet, View } from "react-native";
 import DraggableFlatList, {
+  NestableDraggableFlatList,
   ScaleDecorator,
   type RenderItemParams,
 } from "react-native-draggable-flatlist";
@@ -29,11 +30,10 @@ export const RankList = ({ title, items, onChange }: RankListProps) => {
     <View style={styles.wrapper}>
       {title ? <AppText preset="body2" style={styles.title}>{title}</AppText> : null}
 
-      <DraggableFlatList
+      <NestableDraggableFlatList
         data={items}
         keyExtractor={(item) => item.id}
         onDragEnd={({ data }) => onChange(data)}
-        scrollEnabled={false}               // the screen's ScrollView does the scrolling
         renderItem={({ item, drag, isActive, getIndex }: RenderItemParams<RankListItem>) => {
           const index = getIndex() ?? 0;
           return (

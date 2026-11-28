@@ -1,4 +1,5 @@
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { NestableScrollContainer } from 'react-native-draggable-flatlist';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@/theme/theme';
 
@@ -6,9 +7,10 @@ type ScreenProps = {
   children: React.ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   scroll?: boolean;
+  nested?: boolean;
 };
 
-export function Screen({ children, contentStyle, scroll = true }: ScreenProps) {
+export function Screen({ children, contentStyle, scroll = true , nested = false}: ScreenProps) {
   const insets = useSafeAreaInsets();
   const baseContentStyle = [
     {
@@ -21,16 +23,20 @@ export function Screen({ children, contentStyle, scroll = true }: ScreenProps) {
     contentStyle,
   ];
 
+  const Scroller: typeof ScrollView = nested
+    ? (NestableScrollContainer as unknown as typeof ScrollView)
+    : ScrollView;
+
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background}}>
       {scroll ? (
-        <ScrollView
+        <Scroller
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
           contentContainerStyle={baseContentStyle}>
           {children}
-        </ScrollView>
+        </Scroller>
       ) : (
         <View style={[{ flex: 1, }, ...baseContentStyle]}>{children}</View>
       )}
