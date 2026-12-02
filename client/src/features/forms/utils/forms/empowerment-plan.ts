@@ -35,10 +35,11 @@ export const EMPOWERMENT_PLAN: Form = [
         ],
       },
       {
-        id: "actions",
+        id: "action",
         repeat: { itemTitle: "第{n}個行動", addLabel: "新增行動" },
         questions: [
-          { id: "what", type: "textarea", label: "具體行動", required: true },
+          { id: "what", type: "textarea", label: "具體行動", placeholder: "可以量化及能逐步邁向目標的短期行動…", required: true },
+          { id: "responsible-party", type: "textarea", label: "誰會行動", placeholder:"你、朋友…？", required: true },
           { id: "set-date", type: "date", label: "設定日期", required: true },
           { id: "start", type: "date", label: "可完成日期", width: "half" },
           { id: "end", type: "date", label: "完成日期", width: "half" },
