@@ -23,6 +23,7 @@ export const DynamicFormRenderer = ({
           section={section}
           config={section.repeat}
           control={control}
+          
         />
       ) : section.id === "basic" ? (
         <View key={section.id} style={styles.basic}>

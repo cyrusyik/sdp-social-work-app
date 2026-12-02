@@ -1,5 +1,2 @@
-import { Text } from 'react-native';
-
-export default function Review() {
-  return <Text>review</Text>;
-}
+// app/(main)/forms/review.tsx
+export { default } from "@/features/forms/screens/ReviewScreen";

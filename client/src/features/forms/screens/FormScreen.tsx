@@ -1,28 +1,73 @@
 // features/forms/screens/FormScreen.tsx
-import { useState } from "react";
-import { router, useLocalSearchParams } from "expo-router";
+
+import { useCallback, useEffect, useState } from "react";
+import { Alert, BackHandler } from "react-native";
+import { Redirect, router, Stack, useLocalSearchParams, useFocusEffect} from "expo-router";
 import { useForm, type FieldValues } from "react-hook-form";
+import { NestableScrollContainer } from "react-native-draggable-flatlist";
 import { AppText } from "@/components/ui/atoms/AppText";
 import { Button } from "@/components/ui/atoms/Button";
 import { Screen } from "@/components/ui/atoms/Screen";
-import { ScreenHeader } from "@/components/ui/molecules/ScreenHeader";
 import { DynamicFormRenderer } from "@/features/forms/components/DynamicFormRenderer";
+import { clearDraft, isSubmitted, saveDraft } from "@/features/forms/utils/draft-store";
 import { getForm } from "@/features/forms/utils/forms";
-import { buildDefaultValues } from "@/features/forms/utils/helpers";
-import type { Form } from "@/features/forms/utils/types";
+import { buildDefaultValues, stripHiddenAnswers, clientDisplayName} from "@/features/forms/utils/helpers";
+import { theme } from "@/theme/theme";
+import type { Form, Client } from "@/features/forms/utils/types";
+import {FormHeader} from "@/features/forms/components/FormHeader";
+import { getSelectedClient } from "@/features/forms/utils/client-store";
 
-const FormContent = ({ form }: { form: Form }) => {
+// Module-level: it only uses `router`, so it never goes stale inside effects
+const confirmLeave = () =>
+  Alert.alert("離開表格?", "你填寫的內容將不會被儲存。", [
+    { text: "繼續填寫", style: "cancel" },
+    { text: "離開", style: "destructive", onPress: () => router.back() },
+  ]);
+
+type FormContentProps = { formId: string; form: Form , client: Client};
+
+const FormContent = ({ formId, form, client}: FormContentProps) => {
   const [pageIndex, setPageIndex] = useState(0);
   const page = form[pageIndex];
   const isLast = pageIndex === form.length - 1;
 
-  const { control, handleSubmit, trigger } = useForm<FieldValues>({
-    defaultValues: buildDefaultValues(form),   // every page's answers, up front
+  const {
+    control,
+    handleSubmit,
+    trigger,
+    formState: { isDirty },                 // true once any answer differs from its default
+  } = useForm<FieldValues>({
+    defaultValues: buildDefaultValues(form),
   });
 
+  const needsConfirm = isDirty && !isSubmitted();
+
+  // A newly opened form starts with no leftover draft or "submitted" flag
+  useEffect(() => {
+    clearDraft();
+  }, []);
+
+  // Android back button
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        if (pageIndex > 0) {
+          setPageIndex((i) => i - 1);
+          return true;
+        }
+        if (needsConfirm) {
+          confirmLeave();
+          return true;
+        }
+        return false;
+      });
+      return () => subscription.remove();
+  }, [pageIndex, needsConfirm])
+);
+
   const onValid = (data: FieldValues) => {
-    console.log(JSON.stringify(data, null, 2));
-    // TODO: keep the answers (context or store), then router.push to /forms/review
+    saveDraft({ formId, client, answers: stripHiddenAnswers(form, data) });
+    router.push("/forms/review");
   };
 
   // wrapped in an arrow function: handleSubmit's event type doesn't match Pressable's
@@ -34,40 +79,65 @@ const FormContent = ({ form }: { form: Form }) => {
     if (valid) setPageIndex((i) => i + 1);
   };
 
-  const goBack = () => (pageIndex > 0 ? setPageIndex((i) => i - 1) : router.back());
+  // header back arrow
+  const goBack = () => {
+    if (pageIndex > 0) return setPageIndex((i) => i - 1);
+    if (needsConfirm) return confirmLeave();
+    router.back();
+  };
 
   const buttonLabel = isLast ? "確認" : "下一頁";
 
   return (
-    <Screen key={pageIndex} nested>
-      <ScreenHeader onBack={goBack}>
-        <AppText preset="h2">{page.title}</AppText>
-      </ScreenHeader>
+    <>
+      {/* iOS swipe-back would leave the form, so disable it when that could lose answers */}
+      <Stack.Screen options={{ gestureEnabled: pageIndex === 0 && !needsConfirm }} />
 
-      <DynamicFormRenderer page={page} control={control} />
+      {/* key: a new page remounts Screen, so it starts scrolled to the top */}
+      
+      <Screen key={pageIndex} scroll={false}>
+        <FormHeader 
+          formTitle={form[0].title}
+          clientName={clientDisplayName(client)}
+          onBack={goBack}
+          onMicPress={() => console.log("voice input")} // TODO: voice input
+        />
 
-      <Button
-        label={buttonLabel}
-        accessibilityLabel={buttonLabel}
-        icon="ArrowRightIcon"
-        onPress={isLast ? submit : goNext}
-      />
-    </Screen>
+        <NestableScrollContainer
+          style={{ flex: 1 }}
+          contentContainerStyle={{ gap: theme.spacing.lg, paddingBottom: theme.spacing.xl }}
+          showsVerticalScrollIndicator={false}
+        >
+          <DynamicFormRenderer page={page} control={control} />
+
+          <Button
+            label={buttonLabel}
+            accessibilityLabel={buttonLabel}
+            icon="ArrowRightIcon"
+            onPress={isLast ? submit : goNext}
+          />
+        </NestableScrollContainer>
+      </Screen>
+    </>
   );
 };
 
 export default function FormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const form = getForm(id);
+  const client = getSelectedClient();
 
   if (!form) {
     return (
       <Screen>
-        <AppText preset="body1">找不到表格</AppText>
+        <AppText preset="body1">找不到表格: {id}</AppText>
       </Screen>
     );
   }
 
+  // opened without going through 選擇案主 (a deep link, or the app restarted)
+  if (!client) return <Redirect href="/create" />;
+
   // key: opening a different form resets the form state
-  return <FormContent key={id} form={form} />;
+  return <FormContent key={id} formId={id} form={form} client={client}/>;
 }

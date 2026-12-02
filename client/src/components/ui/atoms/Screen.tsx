@@ -31,6 +31,7 @@ export function Screen({ children, contentStyle, scroll = true , nested = false}
     <View style={{ flex: 1, backgroundColor: theme.colors.background}}>
       {scroll ? (
         <Scroller
+          keyboardShouldPersistTaps="handled"
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}

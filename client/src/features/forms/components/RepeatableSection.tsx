@@ -53,7 +53,10 @@ export const RepeatableSection = ({
 };
 
 const styles = StyleSheet.create({
-  container: { gap: theme.spacing.md },
+  container: { gap: theme.spacing.md ,
+    borderWidth: 0.5,
+    borderColor: theme.colors.stroke,
+    padding: theme.spacing.sm,},
   item: { gap: theme.spacing.md },
   addBtn: {alignItems: "flex-end"},
 });

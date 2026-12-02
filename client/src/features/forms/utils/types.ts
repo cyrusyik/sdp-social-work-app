@@ -36,6 +36,14 @@ export type Section = {
   repeat?: RepeatConfig;
 };
 
+export type Client =
+  | { kind: "existing"; id: string; nameZh: string; nameEn: string }
+  | { kind: "new"; nameZh: string; nameEn: string };
+
+
+export type ExistingClient = Extract<Client, { kind: "existing" }>;
+export type NewClient = Extract<Client, { kind: "new" }>;
+
 export type FormPage = { id: string; title: string; sections: Section[] };
 
 export type Form = FormPage[];

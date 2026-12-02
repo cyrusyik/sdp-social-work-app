@@ -1,5 +1,6 @@
 import type { FieldValues } from "react-hook-form";
 import type { Form, InputQuestion, Question, Section } from "./types";
+import type { Client } from "./types";
 
 export const isInputQuestion = (q: Question): q is InputQuestion => q.type !== "info";
 
@@ -75,3 +76,5 @@ export const stripHiddenAnswers = (form: Form, data: FieldValues): FieldValues =
 
   return result;
 };
+
+export const clientDisplayName = (c: Client) => `${c.nameZh} ${c.nameEn}`.trim();

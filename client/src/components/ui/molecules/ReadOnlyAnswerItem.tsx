@@ -1,65 +1,79 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { theme } from '@/theme/theme';
-import { AppText } from '@/components/ui/atoms/AppText';
-import AppCheckbox from '@/components/ui/atoms/AppCheckBox';
-import {RatingScale, type RatingScaleOption} from './RatingScale';
+// components/ui/molecules/ReadOnlyAnswerItem.tsx
+import { StyleSheet, View } from "react-native";
+import { AppCheckbox } from "@/components/ui/atoms/AppCheckBox";
+import { AppText } from "@/components/ui/atoms/AppText";
+import { RatingScale } from "@/components/ui/molecules/RatingScale";
+import { theme } from "@/theme/theme";
 
-export type checkboxAnswerProps ={
-  label: string;
-  checked: boolean;
-}
+export type ReadOnlyAnswerItemProps =
+  | { type: "text"; label?: string; value: string }
+  | { type: "checkbox"; label?: string; options: { label: string; checked: boolean }[] }
+  | { type: "rating"; label: string; value: number | null }
+  | { type: "ranking"; label?: string; items: string[] };
 
-export type TextAnswerProps={
-  label: string;
-  value: string;
-}
+const RATING_VALUES = [1, 2, 3, 4, 5];
+const EMPTY = "—";
 
-export type ratingScaleAnswerProps={
-  value: number;
-  selected: boolean;
-}
+const renderBody = (props: ReadOnlyAnswerItemProps) => {
+  switch (props.type) {
+    case "text":
+      return (
+        <AppText preset="body1" style={!props.value ? styles.empty : undefined}>
+          {props.value || EMPTY}
+        </AppText>
+      );
 
-type ReadOnlyAnswerItemProps<T extends number> ={
-  answerType: "text" | "checkbox" | "ratingScale";
-  textAnswer?: TextAnswerProps;
-  checkboxAnswer?: checkboxAnswerProps;
-  ratingScaleAnswer?: RatingScaleOption<T>[];
-}
-
-export function ReadOnlyAnswerItem<T extends number>({
-  answerType,
-  textAnswer,
-  checkboxAnswer,
-  ratingScaleAnswer = [],
-}: ReadOnlyAnswerItemProps<T>) {
-  return (
-    <View>
-      {answerType === "text" && (
-        <View style={styles.container}>
-          <AppText preset='tagline' style={{paddingBottom: theme.spacing.sm}}>{textAnswer?.label}</AppText>
-          <AppText preset='body1'>{textAnswer?.value}</AppText>
+    case "checkbox":
+      return (
+        <View style={[styles.list, { pointerEvents: "none" }]}>
+          {props.options.map((o) => (
+            <AppCheckbox
+              key={o.label}
+              label={o.label}
+              checked={o.checked}
+              disabledBox={!o.checked}   // grey box only when unticked; a ticked box stays navy
+            />
+          ))}
         </View>
-      )}
-      {answerType === "checkbox" && (
-        <AppCheckbox label={checkboxAnswer?.label} checked={checkboxAnswer?.checked}/>
-      )}
-      {answerType == "ratingScale" && (
+      );
+
+    case "rating":
+      return (
         <RatingScale
-          label="我目前的居住狀況"
-          options={ratingScaleAnswer}
+          label={props.label}
+          options={RATING_VALUES.map((v) => ({ value: v, selected: v === props.value }))}
           disabled
-          defaultValue={ratingScaleAnswer.find(option => option.selected)?.value}
         />
-      )}
-    </View>
-  );
+      );
+
+    case "ranking":
+      return (
+        <View style={styles.list}>
+          {props.items.map((item, index) => (
+            <AppText key={item} preset="body1">
+              {index + 1}. {item}
+            </AppText>
+          ))}
+        </View>
+      );
+  }
 };
 
+export const ReadOnlyAnswerItem = (props: ReadOnlyAnswerItemProps) => (
+  <View style={styles.container}>
+    {/* RatingScale draws its own label, so the other types draw theirs here */}
+    {props.type !== "rating" && props.label ? (
+      <AppText preset="tagline" style={styles.label}>{props.label}</AppText>
+    ) : null}
+    {renderBody(props)}
+  </View>
+);
+
 const styles = StyleSheet.create({
-  container: {
-    paddingVertical: theme.spacing.md,
-  },
+  container: { paddingVertical: theme.spacing.md },
+  label: { paddingBottom: theme.spacing.sm },
+  list: { gap: theme.spacing.sm },
+  empty: { color: theme.colors.secondaryText },
 });
 
 export default ReadOnlyAnswerItem;
