@@ -1,14 +1,12 @@
-// features/search/api.ts   (swap the body for your real request later)
-import { MOCK_RESULTS } from "./mock-data";
 import type { SearchParams, SearchResult } from "./types";
+import { apiFetch } from "@/lib/api";
 
 export const fetchResults = async ({ tab, formId, query }: SearchParams): Promise<SearchResult[]> => {
-  await new Promise((resolve) => setTimeout(resolve, 500));   // fake latency
+  const params = new URLSearchParams({ tab });
+  if (formId) params.set("formId", formId);
+  if (query.trim()) params.set("q", query.trim());
 
-  const q = query.trim().toLowerCase();
-  return MOCK_RESULTS.filter((r) =>
-    tab === "form"
-      ? !formId || r.formId === formId
-      : !q || r.clientName.toLowerCase().includes(q)
-  );
+  const res = await apiFetch(`/records?${params.toString()}`);
+
+  return res.json();
 };

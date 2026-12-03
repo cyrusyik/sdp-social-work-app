@@ -48,7 +48,7 @@ export const ExistingClientPanel = ({ onSubmit }: ExistingClientPanelProps) => {
 
         {status === "done" && results.length === 0 ? (
           <AppText preset="body2" style={styles.hint}>
-            找不到案主。如果是新案主,請切換到「新案主」。
+            找不到案主。如果是新案主，請切換到「新案主」。
           </AppText>
         ) : null}
 

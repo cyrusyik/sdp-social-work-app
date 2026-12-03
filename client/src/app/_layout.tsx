@@ -9,11 +9,11 @@ import {
   useFonts as useNotoSansMonoFonts,
 } from "@expo-google-fonts/noto-sans-mono";
 
-
-import { Stack } from "expo-router";
+import { Stack, router, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { getToken } from "@/lib/api";
 
 const RootLayout = () => {
   const [hkFontsLoaded, hkFontError] = useNotoSansHKFonts({
@@ -25,22 +25,43 @@ const RootLayout = () => {
     "NotoSansMono-Regular": NotoSansMono_400Regular,
   });
 
+  const segments = useSegments();
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getToken().then((token) => {
+      if (cancelled) return;
+      const inAuthGroup = segments[0] === "(auth)";
+      if (!token && !inAuthGroup) {
+        router.replace("/(auth)/login");
+      }
+      setAuthChecked(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [segments]);
+
   useEffect(() => {
     if (hkFontError) throw hkFontError;
     if (monoFontError) throw monoFontError;
-    if (hkFontsLoaded && monoFontsLoaded) {
+    if (hkFontsLoaded && monoFontsLoaded && authChecked) {
       SplashScreen.hideAsync();
     }
-  }, [hkFontError, hkFontsLoaded, monoFontError, monoFontsLoaded]);
+  }, [hkFontError, hkFontsLoaded, monoFontError, monoFontsLoaded, authChecked]);
 
   if (!hkFontsLoaded || !monoFontsLoaded) {
     return null;
   }
 
   return (
-    <GestureHandlerRootView style={{flex:1}}>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(main)" />
+        <Stack.Screen name="(auth)" />
       </Stack>
     </GestureHandlerRootView>
   );

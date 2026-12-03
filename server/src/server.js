@@ -1,0 +1,28 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { initDb } = require('./db');
+const authRoutes = require('./routes/auth')
+const clientsRoutes = require('./routes/clients');
+const recordsRoutes = require('./routes/records');
+const { requireAuth } = require('./middleware/auth')
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+initDb();
+
+app.get('/health', (req, res) => {
+  res.json({ ok: true });
+});
+
+app.use('/auth', authRoutes);
+app.use('/clients', requireAuth, clientsRoutes);
+app.use('/records', requireAuth, recordsRoutes);
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});

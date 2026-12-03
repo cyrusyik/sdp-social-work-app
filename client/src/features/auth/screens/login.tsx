@@ -1,15 +1,56 @@
 import { View, StyleSheet } from "react-native";
-import Input from "@/components/ui/atoms/Input";
 import { AppText } from "@/components/ui/atoms/AppText";
 import { useState } from "react";
 import { Button } from "@/components/ui/atoms/Button";
 import { Screen } from "@/components/ui/atoms/Screen";
 import { FormField } from "@/components/ui/molecules/FormField";
 import { PasswordInput } from "@/components/ui/molecules/PasswordInput";
+import { router } from "expo-router";
+import { API_URL, saveToken } from "@/lib/api";
 
 export default function LoginScreen() {
   const [staffId, setStaffId] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [staffError, setStaffError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+  const handleLogin = async () => {
+    if (!staffId.trim()) {
+      setStaffError("請輸入職員編號");
+      return;
+    }
+    if (!password) {
+      setPasswordError("請輸入密碼");
+      return;
+    }
+
+    setLoading(true);
+    setStaffError("");
+    setPasswordError("");
+
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ staffId: staffId.trim(), password }),
+      });
+
+      if (!res.ok) {
+        setPasswordError("職員編號或密碼不正確");
+        return;
+      }
+
+      const data = await res.json();
+      await saveToken(data.token);
+      router.replace("/(main)/(tabs)");
+    } catch {
+      setPasswordError("連線失敗，請稍後再試");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Screen scroll={false} contentStyle={{ justifyContent: "center" }}>
       <View>
@@ -19,17 +60,24 @@ export default function LoginScreen() {
             id="staffID"
             placeholder="職員編號"
             label="職員編號"
-            errorMessage="請輸入有效職員編號"
+            error={!!staffError}
+            errorMessage={staffError}
             value={staffId}
-            onChangeText={setStaffId}
-            error={false}
+            onChangeText={(text) => {
+              setStaffId(text);
+              setStaffError("");
+            }}
+            autoCapitalize="characters"
           />
           <PasswordInput
             id="password"
-            error={false}
-            errorMessage="錯誤密碼"
+            error={!!passwordError}
+            errorMessage={passwordError}
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(text) => {
+              setPassword(text);
+              setPasswordError("");
+            }}
           />
           <View>
             <Button label="忘記密碼" variant="inline"></Button>
@@ -40,6 +88,8 @@ export default function LoginScreen() {
             icon="ArrowLeftEndOnRectangleIcon"
             iconPosition="left"
             iconVariant="micro"
+            loading={loading}
+            onPress={handleLogin}
           />
         </View>
       </View>
