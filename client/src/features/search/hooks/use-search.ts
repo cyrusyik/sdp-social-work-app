@@ -1,14 +1,24 @@
 // features/search/hooks/use-search.ts
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { fetchResults } from "@/features/search/utils/api";
-import type { SearchResult, SearchTab, SortKey, Status } from "@/features/search/utils/types";
-import { filterByStatus, sortResults } from "@/features/search//utils/util";
+import type {
+  SearchParams,
+  SearchResult,
+  SearchTab,
+  SortKey,
+  Status,
+} from "@/features/search/utils/types";
+import { filterByStatus, sortResults } from "@/features/search/utils/util";
+import type { ExistingClient } from "@/features/forms/utils/types";
 
 export const useSearch = () => {
   // search inputs
   const [tab, setTab] = useState<SearchTab>("form");
   const [formId, setFormId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [selectedClient, setSelectedClient] = useState<ExistingClient | null>(
+    null,
+  );
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [advancedKeyword, setAdvancedKeyword] = useState("");
   const [advancedStartDate, setAdvancedStartDate] = useState("");
@@ -21,23 +31,60 @@ export const useSearch = () => {
 
   // request state
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState(false);
+  const lastParamsRef = useRef<SearchParams | null>(null);
 
   const changeTab = useCallback((next: SearchTab) => {
     setTab(next);
-    setResults([]);            // results from the other tab no longer apply
+    setResults([]);
+    lastParamsRef.current = null;
     setHasSearched(false);
     setError(false);
   }, []);
 
-  const toggleAdvanced = useCallback(() => setAdvancedOpen((prev) => !prev), []);
+  const updateQuery = useCallback((text: string) => {
+    setQuery(text);
+    setSelectedClient(null);
+  }, []);
+
+  const selectClient = useCallback((client: ExistingClient) => {
+    setSelectedClient(client);
+    setQuery(`${client.nameZh} ${client.nameEn}`);
+  }, []);
+
+  const toggleAdvanced = useCallback(() => {
+    setAdvancedOpen((prev) => {
+      if (prev) {
+        setAdvancedKeyword("");
+        setAdvancedStartDate("");
+        setAdvancedEndDate("");
+      }
+      return !prev;
+    });
+  }, []);
 
   const search = useCallback(async () => {
+    if (tab === "client" && !selectedClient) return;
+
+    const params: SearchParams = {
+      tab,
+      formId,
+      clientId: selectedClient?.id ?? null,
+      query,
+      ...(advancedOpen ? {
+        keyword: advancedKeyword,
+        startDate: advancedStartDate,
+        endDate: advancedEndDate,
+      } : {}),
+    };
+    lastParamsRef.current = params;
+
     setLoading(true);
     setError(false);
     try {
-      setResults(await fetchResults({ tab, formId, query }));
+      setResults(await fetchResults(params));
       setHasSearched(true);
     } catch {
       setResults([]);
@@ -45,25 +92,58 @@ export const useSearch = () => {
     } finally {
       setLoading(false);
     }
-  }, [tab, formId, query]);
+  }, [tab, formId, selectedClient, query, advancedOpen, advancedKeyword, advancedStartDate, advancedEndDate]);
+
+  const refresh = useCallback(
+    async ({ silent = false }: { silent?: boolean } = {}) => {
+      const params = lastParamsRef.current;
+      if (!params) return;
+
+      if (!silent) setRefreshing(true);
+      try {
+        setResults(await fetchResults(params));
+      } catch {
+        if (!silent) setError(true);
+      } finally {
+        if (!silent) setRefreshing(false);
+      }
+    },
+    [],
+  );
 
   // derived: never stored, so it can't go out of sync
   const visible = useMemo(
     () => sortResults(filterByStatus(results, status), sort),
-    [results, status, sort]
+    [results, status, sort],
   );
 
   return {
-    tab, changeTab,
-    formId, setFormId,
-    query, setQuery,
-    advancedOpen, toggleAdvanced,
-    status, setStatus,
-    sort, setSort,
-    visible, loading, hasSearched, error,
-    advancedKeyword, setAdvancedKeyword,
-    advancedStartDate, setAdvancedStartDate,
-    advancedEndDate, setAdvancedEndDate,
+    tab,
+    changeTab,
+    formId,
+    setFormId,
+    query,
+    updateQuery,
+    selectedClient,
+    selectClient,
+    advancedOpen,
+    toggleAdvanced,
+    status,
+    setStatus,
+    sort,
+    setSort,
+    visible,
+    loading,
+    refreshing,
+    hasSearched,
+    error,
+    advancedKeyword,
+    setAdvancedKeyword,
+    advancedStartDate,
+    setAdvancedStartDate,
+    advancedEndDate,
+    setAdvancedEndDate,
     search,
+    refresh,
   };
 };

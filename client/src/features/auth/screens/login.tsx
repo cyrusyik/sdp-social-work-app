@@ -6,7 +6,7 @@ import { Screen } from "@/components/ui/atoms/Screen";
 import { FormField } from "@/components/ui/molecules/FormField";
 import { PasswordInput } from "@/components/ui/molecules/PasswordInput";
 import { router } from "expo-router";
-import { API_URL, saveToken } from "@/lib/api";
+import { API_URL, saveToken, saveStaff } from "@/lib/api";
 
 export default function LoginScreen() {
   const [staffId, setStaffId] = useState("");
@@ -43,6 +43,7 @@ export default function LoginScreen() {
 
       const data = await res.json();
       await saveToken(data.token);
+      await saveStaff(data.staff);
       router.replace("/(main)/(tabs)");
     } catch {
       setPasswordError("連線失敗，請稍後再試");

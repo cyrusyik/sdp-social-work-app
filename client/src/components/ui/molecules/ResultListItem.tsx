@@ -3,6 +3,7 @@ import { View, StyleSheet, Pressable, type PressableProps } from "react-native";
 import { theme } from "@/theme/theme";
 import { AppText } from "../atoms/AppText";
 import { colors } from "@/theme/colors";
+import { formatLocalDate } from "@/lib/date";
 
 export type ResultProps = {
   id: string;
@@ -50,7 +51,7 @@ export const ResultListItem = ({
             preset="tagline"
             style={{ color: theme.colors.buttonInactive }}
           >
-            最後修改日期：{item.updatedAt}
+            最後修改日期：{formatLocalDate(item.updatedAt)}
           </AppText>
           <AppText
             preset="tagline"
@@ -62,7 +63,7 @@ export const ResultListItem = ({
             preset="tagline"
             style={{ color: theme.colors.buttonInactive }}
           >
-            最後修改日期：{item.createdAt}
+            建立日期：{formatLocalDate(item.createdAt)}
           </AppText>
         </View>
       </View>
@@ -89,4 +90,3 @@ const styles = StyleSheet.create({
 
 export default ResultListItem;
 
-//const result = {title:"陳大文 CHAN T.M.", value: "最後修改日期：2026-10-23 • 建立日期：2026-10-23"}

@@ -3,29 +3,30 @@ import { View, StyleSheet, TextInput } from 'react-native';
 import { theme } from '@/theme/theme';
 import {AppCheckbox} from '@/components/ui/atoms/AppCheckBox';
 import { AppText , FONTS } from '@/components/ui/atoms/AppText';
+import { formatDateInput } from '@/lib/date';
 
 type DateFieldProps ={
-  currentDate?: string;
+  startDate: string;
+  endDate: string;
+  onStartDateChange: (text: string) => void;
+  onEndDateChange: (text: string) => void;
   error?: string;
 }
 
-export const DateField = ({currentDate, error}:DateFieldProps) => {
+export const DateField = ({startDate, endDate, onStartDateChange, onEndDateChange, error,}:DateFieldProps) => {
   const today = new Date();
-
   const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+  const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
   const customDate = `${year}/${month}/${day}`;
 
   const [isFocused, setIsFocused] = useState(false);
-  const [value, onChangeText] = useState("");
-  const [endDateValue, onChangeEndDateValue] = useState("");
   const [dateRange, setDateRange] = useState(false);
 
-  const isFilled = value;
+  const isFilled = !!startDate;
 
   const toggleDateRange = () => {                                   // new
-    if (dateRange) onChangeEndDateValue("");   // clear the end date when the range is turned off
+    if (dateRange) onEndDateChange("");   // clear the end date when the range is turned off
     setDateRange((prev) => !prev);
   };
 
@@ -45,12 +46,13 @@ export const DateField = ({currentDate, error}:DateFieldProps) => {
             style={styles.textInput}
             placeholder={customDate}
             placeholderTextColor={theme.colors.placeholderActive}
-            value={value}
-            onChangeText={onChangeText}
+            value={startDate}
+            onChangeText={(t) => onStartDateChange(formatDateInput(t))}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             textAlignVertical="top"
             keyboardType='number-pad'
+            maxLength={10}
           />
           <View style={styles.dateSeparatorContainer}>
             <AppText
@@ -69,12 +71,13 @@ export const DateField = ({currentDate, error}:DateFieldProps) => {
             placeholder={customDate}
             placeholderTextColor={dateRange ? theme.colors.placeholderActive : theme.colors.placeholderInactive}
             editable={dateRange}
-            value={endDateValue}
-            onChangeText={onChangeEndDateValue}
+            value={endDate}
+            onChangeText={(t) => onEndDateChange(formatDateInput(t))}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
             textAlignVertical="top"
             keyboardType='number-pad'
+            maxLength={10}
           />
         </View>
         <AppCheckbox

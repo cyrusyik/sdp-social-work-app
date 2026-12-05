@@ -12,13 +12,23 @@ type FormMetaBarProps = {
   style?: StyleProp<ViewStyle>;
 }
 
-export const FormMetaBar = ({ items, style}: FormMetaBarProps) => {
+export const FormMetaBar = ({ items, style }: FormMetaBarProps) => {
+  const visible = items.filter((item) => !!item.value);
+  const rows: FormMetaBarItem[][] = [];
+  for (let i = 0; i < visible.length; i += 2) {
+    rows.push(visible.slice(i, i + 2));
+  }
   return (
-    <View style={styles.container}>
-      {items.filter((item) => !!item.value).map((item)=>(
-        <View key={item.label} style={styles.item}>
-          <AppText preset="tagline" style={styles.label}>{item.label}</AppText>
-          <AppText preset="tagline" style={styles.value}>{item.value}</AppText>
+    <View style={[styles.container, style]}>
+      {rows.map((row, rowIndex) => (
+        <View key={rowIndex} style={styles.row}>
+          {row.map((item) => (
+            <View key={item.label} style={styles.item}>
+              <AppText preset="tagline" style={styles.label}>{item.label}</AppText>
+              <AppText preset="tagline" style={styles.value}>{item.value}</AppText>
+            </View>
+          ))}
+          {row.length === 1 ? <View style={styles.item} /> : null}
         </View>
       ))}
     </View>
@@ -26,14 +36,9 @@ export const FormMetaBar = ({ items, style}: FormMetaBarProps) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.lg },
-  item: { gap: 2 },
+  container: { gap: theme.spacing.sm },
+  row: { flexDirection: "row", gap: theme.spacing.lg },
+  item: { flex: 1, gap: theme.spacing.xs },
   label: { fontSize: theme.typography.tagline, color: theme.colors.secondaryText },
   value: { fontSize: theme.typography.tagline, color: theme.colors.secondaryText },
 });
-
-
-// const items = [
-//   { label: "已選擇", value: "「實地探訪督導–事前預備工作紙」" },
-//   { label: "案主", value: "陳大文 CHAN T.M." },
-// ];

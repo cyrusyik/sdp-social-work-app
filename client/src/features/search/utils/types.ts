@@ -12,5 +12,9 @@ export type SearchResult = ResultProps & {
 export type SearchParams = {
   tab: SearchTab;
   formId: string | null;
+  clientId: string | null;
   query: string;
+  keyword?: string;
+  startDate?: string;
+  endDate?: string;
 };

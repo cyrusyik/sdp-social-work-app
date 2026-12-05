@@ -2,20 +2,25 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../db');
 
-// GET /clients?q=陳 -> Search existing clients by Chinese or English name
+// GET /clients?q=陳 -> Search existing clients by Chinese and/or English name
 router.get('/', (req, res) => {
   const q = (req.query.q || '').trim();
   if (!q) {
-    return res.json([])
+    return res.json([]);
   }
 
-  const pattern=`%${q}%`;
+  const terms = q.split(/\s+/).filter(Boolean).slice(0, 10);
+  const conditions = terms.map(
+    () => "((name_zh || ' ' || name_en) LIKE ? OR (name_zh || name_en) LIKE ?)"
+  );
+  const params = terms.flatMap((term) => [`%${term}%`, `%${term}%`]);
+
   const rows = db.prepare(`
     SELECT id, name_zh, name_en
     FROM clients
-    WHERE name_zh LIKE ? OR name_en LIKE ?
+    WHERE ${conditions.join(' AND ')}
     ORDER BY id DESC
-  `).all(pattern, pattern);
+  `).all(...params);
 
   // Convert database snake_case columns into the camelCase format the frontend expects
   const clients = rows.map((row) => ({

@@ -4,18 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, BackHandler } from "react-native";
 import { Redirect, router, Stack, useLocalSearchParams, useFocusEffect} from "expo-router";
 import { useForm, type FieldValues } from "react-hook-form";
-import { NestableScrollContainer } from "react-native-draggable-flatlist";
 import { AppText } from "@/components/ui/atoms/AppText";
 import { Button } from "@/components/ui/atoms/Button";
 import { Screen } from "@/components/ui/atoms/Screen";
 import { DynamicFormRenderer } from "@/features/forms/components/DynamicFormRenderer";
+import { FormScrollContainer } from "@/features/forms/components/FormScrollContainer";
 import { clearDraft, isSubmitted, saveDraft } from "@/features/forms/utils/draft-store";
 import { getForm } from "@/features/forms/utils/forms";
 import { buildDefaultValues, stripHiddenAnswers, clientDisplayName} from "@/features/forms/utils/helpers";
-import { theme } from "@/theme/theme";
 import type { Form, Client } from "@/features/forms/utils/types";
 import {FormHeader} from "@/features/forms/components/FormHeader";
 import { getSelectedClient } from "@/features/forms/utils/client-store";
+import { getStaff } from "@/lib/api";
 
 // Module-level: it only uses `router`, so it never goes stale inside effects
 const confirmLeave = () =>
@@ -24,9 +24,29 @@ const confirmLeave = () =>
     { text: "離開", style: "destructive", onPress: () => router.back() },
   ]);
 
-type FormContentProps = { formId: string; form: Form , client: Client};
+type FormContentProps = { formId: string; form: Form; client: Client; workerName: string };
 
-const FormContent = ({ formId, form, client}: FormContentProps) => {
+const todaySlashDate = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}/${m}/${day}`;
+};
+
+const buildNewFormDefaults = (form: Form, workerName: string): FieldValues => {
+  const defaults = buildDefaultValues(form);
+  if (defaults.basic && typeof defaults.basic === "object") {
+    defaults.basic = {
+      ...(defaults.basic as Record<string, unknown>),
+      worker: workerName,
+      date: todaySlashDate(),
+    };
+  }
+  return defaults;
+};
+
+const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
   const [pageIndex, setPageIndex] = useState(0);
   const page = form[pageIndex];
   const isLast = pageIndex === form.length - 1;
@@ -35,9 +55,9 @@ const FormContent = ({ formId, form, client}: FormContentProps) => {
     control,
     handleSubmit,
     trigger,
-    formState: { isDirty },                 // true once any answer differs from its default
+    formState: { isDirty },
   } = useForm<FieldValues>({
-    defaultValues: buildDefaultValues(form),
+    defaultValues: buildNewFormDefaults(form, workerName),
   });
 
   const needsConfirm = isDirty && !isSubmitted();
@@ -103,11 +123,7 @@ const FormContent = ({ formId, form, client}: FormContentProps) => {
           onMicPress={() => console.log("voice input")} // TODO: voice input
         />
 
-        <NestableScrollContainer
-          style={{ flex: 1 }}
-          contentContainerStyle={{ gap: theme.spacing.lg, paddingBottom: theme.spacing.xl }}
-          showsVerticalScrollIndicator={false}
-        >
+        <FormScrollContainer>
           <DynamicFormRenderer page={page} control={control} />
 
           <Button
@@ -116,7 +132,7 @@ const FormContent = ({ formId, form, client}: FormContentProps) => {
             icon="ArrowRightIcon"
             onPress={isLast ? submit : goNext}
           />
-        </NestableScrollContainer>
+        </FormScrollContainer>
       </Screen>
     </>
   );
@@ -126,6 +142,11 @@ export default function FormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const form = getForm(id);
   const client = getSelectedClient();
+  const [workerName, setWorkerName] = useState<string | null>(null);
+
+  useEffect(() => {
+    getStaff().then((staff) => setWorkerName(staff?.name ?? ""))
+  }, []);
 
   if (!form) {
     return (
@@ -137,7 +158,8 @@ export default function FormScreen() {
 
   // opened without going through 選擇案主 (a deep link, or the app restarted)
   if (!client) return <Redirect href="/create" />;
+  if (workerName === null) return null;
 
   // key: opening a different form resets the form state
-  return <FormContent key={id} formId={id} form={form} client={client}/>;
+  return <FormContent key={id} formId={id} form={form} client={client} workerName={workerName}/>;
 }

@@ -5,6 +5,7 @@ import { RatingScale } from "@/components/ui/molecules/RatingScale";
 import { TextAreaField } from "@/components/ui/molecules/TextAreaField";
 import { RankingField } from "@/features/forms/components/RankingQuestion";
 import { AppText } from "@/components/ui/atoms/AppText";
+import { formatDateInput } from "@/lib/date";
 import type { Question } from "@/features/forms/utils/types";
 
 type QuestionRendererProps = {
@@ -33,10 +34,15 @@ export const QuestionRenderer = ({ question, control, name}: QuestionRendererPro
             return (
               <FormField 
                 label={question.label}
-                placeholder={question.placeholder ?? (question.type === "date" ? "YYYT/MM/DD": "")}
+                placeholder={question.placeholder ?? (question.type === "date" ? "YYYY/MM/DD": "")}
                 keyboardType={question.type === "date" ? "number-pad" : "default"}
+                maxLength={question.type === "date" ? 10 : undefined}
                 value={field.value}
-                onChangeText={field.onChange}
+                onChangeText={
+                  question.type === "date"
+                    ? (text) => field.onChange(formatDateInput(text))
+                    : field.onChange
+                }
                 error={!!error}
                 errorMessage={error}
               />

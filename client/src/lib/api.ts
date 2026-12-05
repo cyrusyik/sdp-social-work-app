@@ -1,14 +1,26 @@
 import { appStorage } from "@/lib/storage/app-storage";
 
-// Use localhost for iOS Simulator / Web.
-// Use 10.0.2.2 for Android Emulator, or your Mac's Wi-Fi IP for a real phone.
 export const API_URL = "http://localhost:3000";
 
 const TOKEN_KEY = "auth_token";
+const STAFF_KEY = "auth_staff";
+
+export type StaffUser = {
+  id: string;
+  staffId: string;
+  name: string;
+};
 
 export const getToken = () => appStorage.get<string | null>(TOKEN_KEY, null);
 export const saveToken = (token: string) => appStorage.set(TOKEN_KEY, token);
-export const clearToken = () => appStorage.remove(TOKEN_KEY);
+
+export const getStaff = () => appStorage.get<StaffUser | null>(STAFF_KEY, null);
+export const saveStaff = (staff: StaffUser) => appStorage.set(STAFF_KEY, staff);
+
+export const clearToken = async () => {
+  await appStorage.remove(TOKEN_KEY);
+  await appStorage.remove(STAFF_KEY);
+};
 
 export async function apiFetch(path: string, options: RequestInit = {}) {
   const token = await getToken();

@@ -43,3 +43,31 @@ export const createRecord = async (payload: RecordPayload): Promise<void> => {
     body: JSON.stringify(payload),
   });
 }
+
+export type RecordDetail = {
+  id: string;
+  formId: string;
+  formTitle: string;
+  clientId: string;
+  clientName: string;
+  status: "ongoing" | "closed";
+  answers: FieldValues;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export const getRecord = async (id: string): Promise<RecordDetail> => {
+  const res = await apiFetch(`/records/${encodeURIComponent(id)}`);
+  return res.json();
+};
+
+export const updateRecord = async (
+  id: string,
+  payload: { answers?: FieldValues; status?: "ongoing" | "closed" }
+): Promise<{ id: string; status: "ongoing" | "closed"; updatedAt: string }> => {
+  const res = await apiFetch(`/records/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+};

@@ -63,7 +63,7 @@ export const ResultList = ({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { paddingHorizontal: theme.spacing.md },
+  header: { paddingHorizontal: theme.spacing.md, zIndex: 10 },
   list: { flex: 1 },
   content: { paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.lg },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.stroke },
