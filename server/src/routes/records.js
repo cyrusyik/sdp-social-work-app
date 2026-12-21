@@ -99,8 +99,8 @@ router.get('/', (req, res) => {
     return res.status(400).json({ error: 'Invalid date format (use YYYY-MM-DD)' });
   }
 
-  const conditions = [];
-  const params = [];
+  const conditions = ['r.staff_id = ?'];
+  const params = [req.staff.staffId];
 
   if (tab === 'form' && formId) {
     conditions.push('r.form_id = ?');
@@ -180,11 +180,17 @@ router.get('/', (req, res) => {
 
 // GET /records/:id  -> View one full record (including answers)
 router.get('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid record id'});
+  }
+
   const row = db.prepare(`
     SELECT
       r.id,
       r.form_id,
       r.client_id,
+      r.staff_id,
       r.status,
       r.answers,
       r.created_at,
@@ -197,6 +203,9 @@ router.get('/:id', (req, res) => {
   `).get(Number(req.params.id));
   if (!row) {
     return res.status(404).json({ error: 'Record not found' });
+  }
+  if (row.staff_id !== req.staff.staffId){
+    return res.status(403).json({ error: 'Only the creator can view this record'});
   }
   res.json({
     id: String(row.id),
@@ -216,11 +225,13 @@ router.patch('/:id', (req, res) => {
   const id = Number(req.params.id);
   const { answers, status } = req.body;
 
-  const existing = db.prepare('SELECT id, answers, status FROM records WHERE id = ?').get(id);
+  const existing = db.prepare('SELECT id, staff_id, answers, status FROM records WHERE id = ?').get(id);
   if (!existing) {
     return res.status(404).json({ error: 'Record not found' });
   }
-
+  if (existing.staff_id !== req.staff.staffId) {
+    return res.status(403).json({ error: 'Only the creator can edit this record'});
+  }
   const hasAnswers = answers !== undefined;
   const hasStatus = status !== undefined;
 
@@ -254,5 +265,22 @@ router.patch('/:id', (req, res) => {
   });
 });
 
+router.delete('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)){
+    return res.status(400).json({error : 'Invalid record id'});
+  }
+  const existing = db.prepare('SELECT id, staff_id FROM records WHERE id = ?').get(id);
+  if (!existing) {
+    return res.status(404).json( {error: 'Record not found'});
+  }
+  if (existing.staff_id !== req.staff.staffId) {
+    return res.status(403).json({error: 'Only the creator can delete this record'});
+  }
+
+  db.prepare('DELETE FROM records WHERE id = ? AND staff_id = ?').run(id, req.staff.staffId);
+
+  res.json({ deleted: true, id: String(id)});
+})
 
 module.exports = router;

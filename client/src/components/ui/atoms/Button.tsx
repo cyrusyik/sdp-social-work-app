@@ -69,6 +69,7 @@ export function Button({
           alignItems: "center",
           justifyContent: "center",
           borderWidth: buttonBorderWidth,
+          borderColor: variant === "alert-outline" ? theme.colors.alert : theme.colors.primaryText,
           borderRadius: theme.radius.md,
           paddingHorizontal: buttonPaddingHorizontal,
           opacity: isDisabled

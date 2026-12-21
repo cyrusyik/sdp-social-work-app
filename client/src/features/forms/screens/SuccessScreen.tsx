@@ -47,7 +47,8 @@ export default function SuccessScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ gestureEnabled: false }} />   {/* no iOS swipe-back either */}
+      {/* no iOS swipe-back either */}
+      <Stack.Screen options={{ gestureEnabled: false }} />
 
       <Screen scroll={false} contentStyle={styles.center}>
         <Icon name="CheckCircleIcon" variant="outline" size={64} color={theme.colors.pass} />

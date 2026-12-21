@@ -71,3 +71,9 @@ export const updateRecord = async (
   });
   return res.json();
 };
+
+export const deleteRecord = async (id: string) : Promise<void> => {
+  await apiFetch(`/records/${encodeURIComponent}`, {
+    method: "DELETE",
+  });
+};

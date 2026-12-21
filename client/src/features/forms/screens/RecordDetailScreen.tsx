@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/atoms/Spinner";
 import { FormMetaBar } from '@/components/ui/molecules/FormMetaBar';
 import { ScreenHeader } from '@/components/ui/molecules/ScreenHeader';
 import { FormReviewSummary } from "@/features/forms/components/FormReviewSummary";
-import { getRecord, updateRecord, type RecordDetail } from '@/features/forms/utils/api';
+import { getRecord, updateRecord, type RecordDetail , deleteRecord } from '@/features/forms/utils/api';
 import { getForm } from '@/features/forms/utils/forms';
 import { formatLocalDate } from '@/lib/date';
 import { theme } from '@/theme/theme';
@@ -20,6 +20,7 @@ export default function RecordDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [error, setError] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -79,6 +80,30 @@ export default function RecordDetailScreen() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!record || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteRecord(record.id);
+      router.back();
+    } catch {
+      Alert.alert("刪除失敗", "只有建立者可以刪除此紀錄，或請稍後再試");
+      setDeleting(false);
+    }
+  }
+
+  const confirmDelete = () => {
+    if (!record || updatingStatus || deleting) return;
+    Alert.alert(
+      "確定刪除此紀錄？",
+      `刪除後將無法復原「${record.formTitle}」的紀錄。`,
+      [
+        { text: "取消", style: "cancel" },
+        { text: "刪除", style: "destructive", onPress: handleDelete },
+      ]
+    )
+  }
+
   const isOngoing = record.status === "ongoing";
   const metaItems = [
     { label: "案主", value: record.clientName }, 
@@ -89,7 +114,7 @@ export default function RecordDetailScreen() {
 
   return (
     <Screen scroll={false} nested>
-      <ScreenHeader onBack={() => router.back()}>
+      <ScreenHeader onBack={() => router.back()} style={styles.header}>
         <AppText preset="h2">{record.formTitle}</AppText>
         <FormMetaBar items={metaItems} />
         <View style={styles.actionRow}>
@@ -101,14 +126,28 @@ export default function RecordDetailScreen() {
               router.push({ pathname: "/records/[id]/edit", params: { id: record.id } })
             }
           />
-          <Button
-            label={isOngoing ? "設為已結案" : "重新開啟"}
-            variant="secondary"
-            icon={isOngoing ? "CheckCircleIcon" : "ArrowPathIcon"}
-            iconVariant="micro"
-            loading={updatingStatus}
-            onPress={handleToggleStatus}
-          />
+          <View style={{flexDirection: 'row', gap: theme.spacing.sm, justifyContent: 'space-between'}} >
+            <Button
+              label={isOngoing ? "設為已結案" : "重新開啟"}
+              variant="secondary"
+              icon={isOngoing ? "CheckCircleIcon" : "ArrowPathIcon"}
+              iconVariant="micro"
+              loading={updatingStatus}
+              disabled={deleting}
+              onPress={handleToggleStatus}
+              style={{flex: 1}}
+            />
+            <Button 
+              label='刪除'
+              variant='alert-outline'
+              icon='TrashIcon'
+              iconVariant='micro'
+              loading={deleting}
+              disabled={updatingStatus}
+              onPress={confirmDelete}
+              style={{flex: 1}}
+            />
+          </View>
         </View>
       </ScreenHeader>
 
@@ -130,4 +169,5 @@ const styles = StyleSheet.create({
   },
   scroll: {flex: 1},
   scrollContent: { gap: theme.spacing.lg, paddingBottom: theme.spacing.xl },
+  header: {paddingHorizontal: 0,}
 });
