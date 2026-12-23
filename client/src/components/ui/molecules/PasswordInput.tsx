@@ -12,6 +12,7 @@ import { Icon, type IconName } from "@/components/ui/atoms/Icon";
 import { useState } from "react";
 
 type InputProps = TextInputProps & {
+  title?: string;
   value?: string;
   onChangeText?: (text: string) => void;
   containerStyle?: ViewStyle;
@@ -19,9 +20,12 @@ type InputProps = TextInputProps & {
   disabled?: boolean;
   pressableIcon?: boolean;
   errorMessage?: string;
+  placeholder: string;
 };
 
 export const PasswordInput = ({
+  title,
+  placeholder,
   value,
   onChangeText,
   containerStyle,
@@ -40,7 +44,7 @@ export const PasswordInput = ({
         gap: theme.spacing.xs,
       }}
     >
-      <AppText preset="body1">{"輸入你的密碼"}</AppText>
+      {title && <AppText preset="body1">{title}</AppText>}
       <View
         style={[
           styles.container,
@@ -52,7 +56,7 @@ export const PasswordInput = ({
         <TextInput
           {...props}
           style={[styles.textInput]}
-          placeholder="輸入你的密碼"
+          placeholder={placeholder}
           value={value}
           onChangeText={onChangeText}
           onFocus={() => setIsFocused(true)}

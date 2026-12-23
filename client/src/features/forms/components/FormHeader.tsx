@@ -34,8 +34,8 @@ export const FormHeader = ({
           <IconButton
             icon="MicrophoneIcon"
             variant="primary"
-            size="lg"
-            iconVariant="solid"
+            size="md"
+            iconVariant="micro"
             accessibilityLabel="語音輸入"
             onPress={onMicPress}
           />

@@ -1,29 +1,37 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
-import { NestableScrollContainer } from "react-native-draggable-flatlist";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet } from "react-native";
 import { theme } from "@/theme/theme";
 
-/** Scrollable form body that shrinks above the keyboard while keeping the header fixed. */
+/** Scrollable form body that keeps focused fields visible above the keyboard. */
 export function FormScrollContainer({ children }: { children: ReactNode }) {
-  return (
-    <KeyboardAvoidingView
+  const scroller = (
+    <ScrollView
       style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      contentContainerStyle={styles.content}
+      automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="none"
+      showsVerticalScrollIndicator={false}
     >
-      <NestableScrollContainer
-        style={styles.flex}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-        showsVerticalScrollIndicator={false}
-      >
+      <Pressable onPress={Keyboard.dismiss} accessible={false} style={styles.inner}>
         {children}
-      </NestableScrollContainer>
-    </KeyboardAvoidingView>
+      </Pressable>
+    </ScrollView>
   );
+
+  if (Platform.OS === "android") {
+    return (
+      <KeyboardAvoidingView style={styles.flex} behavior="height">
+        {scroller}
+      </KeyboardAvoidingView>
+    );
+  }
+
+  return scroller;
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { gap: theme.spacing.lg, paddingBottom: theme.spacing.xl },
+  content: { flexGrow: 1, paddingBottom: 120 },
+  inner: { gap: theme.spacing.lg },
 });

@@ -5,10 +5,12 @@ import { SearchPanel } from "@/features/search/components/SearchPanel";
 import { ResultHeader } from "@/features/search/components/ResultHeader";
 import { useSearch } from "@/features/search/hooks/use-search";
 import { FORM_OPTIONS } from "@/features/forms/utils/forms/index";
-import { View } from "react-native";
+import { View, StyleSheet } from "react-native";
 import Divider from "@/components/ui/atoms/Divider";
 import Input from "@/components/ui/atoms/Input";
 import DateField from "@/components/ui/molecules/DateField";
+import { AppText } from "@/components/ui/atoms/AppText";
+import { Button } from "@/components/ui/atoms/Button";
 import { theme } from "@/theme/theme";
 import { useCallback } from "react";
 import { router, useFocusEffect } from "expo-router";
@@ -76,6 +78,29 @@ export const SearchScreen = () => {
               ) : null}
             </SearchPanel>
             <Divider />
+            {s.tab === "client" && s.hasSearched && s.selectedClient ? (
+              <View style={styles.clientCard}>
+                <View style={styles.clientInfo}>
+                  <AppText preset="body1Bold">{s.selectedClient.nameZh}</AppText>
+                  <AppText preset="body2" style={styles.clientEn}>
+                    {s.selectedClient.nameEn}
+                  </AppText>
+                </View>
+                <Button
+                  label="編輯案主"
+                  variant="secondary"
+                  fullWidth={false}
+                  icon="PencilSquareIcon"
+                  iconVariant="micro"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/clients/[id]/edit",
+                      params: { id: s.selectedClient!.id },
+                    })
+                  }
+                />
+              </View>
+            ) : null}
             {s.hasSearched ? (
               <ResultHeader
                 status={s.status}
@@ -91,5 +116,22 @@ export const SearchScreen = () => {
     </TabScreenLayout>
   );
 };
+
+const styles = StyleSheet.create({
+  clientCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing.md,
+    marginTop: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.stroke,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.white,
+  },
+  clientInfo: { flex: 1, gap: 2 },
+  clientEn: { color: theme.colors.secondaryText },
+});
 
 export default SearchScreen;

@@ -113,7 +113,7 @@ export default function RecordDetailScreen() {
   ];
 
   return (
-    <Screen scroll={false} nested>
+    <Screen scroll={false}>
       <ScreenHeader onBack={() => router.back()} style={styles.header}>
         <AppText preset="h2">{record.formTitle}</AppText>
         <FormMetaBar items={metaItems} />

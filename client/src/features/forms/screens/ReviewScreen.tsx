@@ -63,7 +63,7 @@ export default function Review() {
   };
 
   return (
-    <Screen scroll={false} nested>
+    <Screen scroll={false}>
       <FormHeader
         title="確認資料"
         formTitle={form[0].title}

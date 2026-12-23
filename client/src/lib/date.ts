@@ -62,6 +62,18 @@ export const localDateRangeToUtc = (
   };
 };
 
+/** Validates a YYYY/MM/DD (or YYYY-MM-DD) calendar date string. */
+export const isValidSlashDate = (raw: string): boolean => parseLocalDate(raw) !== null;
+
+/** Returns today's local date formatted as YYYY/MM/DD. */
+export const todaySlashDate = (): string => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}/${m}/${day}`;
+};
+
 /** Auto-formats numeric input into YYYY/MM/DD as the user types on a number pad. */
 export const formatDateInput = (raw: string): string => {
   const digits = raw.replace(/\D/g, "").slice(0, 8);

@@ -1,5 +1,4 @@
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { NestableScrollContainer } from 'react-native-draggable-flatlist';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '@/theme/theme';
 
@@ -7,10 +6,9 @@ type ScreenProps = {
   children: React.ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   scroll?: boolean;
-  nested?: boolean;
 };
 
-export function Screen({ children, contentStyle, scroll = true , nested = false}: ScreenProps) {
+export function Screen({ children, contentStyle, scroll = true }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const baseContentStyle = [
     {
@@ -23,23 +21,41 @@ export function Screen({ children, contentStyle, scroll = true , nested = false}
     contentStyle,
   ];
 
-  const Scroller: typeof ScrollView = nested
-    ? (NestableScrollContainer as unknown as typeof ScrollView)
-    : ScrollView;
-
   return (
-    <View style={{ flex: 1, backgroundColor: theme.colors.background}}>
+    <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       {scroll ? (
-        <Scroller
+        <ScrollView
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="none"
+          automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
           contentInsetAdjustmentBehavior="automatic"
           showsVerticalScrollIndicator={false}
           style={{ flex: 1 }}
-          contentContainerStyle={baseContentStyle}>
-          {children}
-        </Scroller>
+          contentContainerStyle={baseContentStyle}
+        >
+          <Pressable
+            onPress={Keyboard.dismiss}
+            accessible={false}
+            style={{ flexGrow: 1, gap: theme.spacing.lg }}
+          >
+            {children}
+          </Pressable>
+        </ScrollView>
       ) : (
-        <View style={[{ flex: 1, }, ...baseContentStyle]}>{children}</View>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <View
+            onStartShouldSetResponder={() => {
+              Keyboard.dismiss();
+              return false;
+            }}
+            style={[{ flex: 1 }, ...baseContentStyle]}
+          >
+            {children}
+          </View>
+        </KeyboardAvoidingView>
       )}
     </View>
   );

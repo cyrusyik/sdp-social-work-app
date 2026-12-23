@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
     width: "100%",
     gap: theme.spacing.sm,
     paddingHorizontal: theme.spacing.md,
-    paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.md,
     backgroundColor: theme.colors.background,
   },

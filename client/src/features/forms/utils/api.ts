@@ -1,5 +1,5 @@
 import type { FieldValues } from "react-hook-form";
-import type { ExistingClient, NewClient } from "./types";
+import type { Client, ExistingClient, NewClient } from "./types";
 import { apiFetch } from "@/lib/api";
 
 type ClientDTO = { id: string; nameZh: string; nameEn: string };
@@ -32,6 +32,34 @@ export const searchClients = async (query: string): Promise<ExistingClient[]> =>
 
   const list: ClientDTO[] = await res.json();
   return list.map(toExistingClient);
+};
+
+export const findDuplicateClient = async (
+  nameZh: string,
+  nameEn: string
+): Promise <ExistingClient | null> => {
+  const params = new URLSearchParams({ nameZh, nameEn });
+  const res = await apiFetch(`/clients/duplicate?${params.toString()}`);
+  const data: { duplicate: ClientDTO | null } = await res.json();
+  return data.duplicate ? toExistingClient(data.duplicate) : null;
+};
+
+export const getClient = async (id: string): Promise<ExistingClient> => {
+  const res = await apiFetch(`/clients/${encodeURIComponent(id)}`);
+  const client: ClientDTO = await res.json();
+  return toExistingClient(client);
+};
+
+export const updateClient = async (
+  id: string,
+  payload: { nameZh: string; nameEn: string}
+): Promise<ExistingClient> => {
+  const res = await apiFetch(`/clients/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+  const updated: ClientDTO = await res.json();
+  return toExistingClient(updated);
 }
 
 export type RecordPayload = { formId: string; clientId: string; answers: FieldValues };
@@ -73,7 +101,7 @@ export const updateRecord = async (
 };
 
 export const deleteRecord = async (id: string) : Promise<void> => {
-  await apiFetch(`/records/${encodeURIComponent}`, {
+  await apiFetch(`/records/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 };

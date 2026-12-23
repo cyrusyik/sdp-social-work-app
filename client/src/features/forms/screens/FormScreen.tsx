@@ -16,6 +16,7 @@ import type { Form, Client } from "@/features/forms/utils/types";
 import {FormHeader} from "@/features/forms/components/FormHeader";
 import { getSelectedClient } from "@/features/forms/utils/client-store";
 import { getStaff } from "@/lib/api";
+import { todaySlashDate } from "@/lib/date";
 
 // Module-level: it only uses `router`, so it never goes stale inside effects
 const confirmLeave = () =>
@@ -25,14 +26,6 @@ const confirmLeave = () =>
   ]);
 
 type FormContentProps = { formId: string; form: Form; client: Client; workerName: string };
-
-const todaySlashDate = () => {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}/${m}/${day}`;
-};
 
 const buildNewFormDefaults = (form: Form, workerName: string): FieldValues => {
   const defaults = buildDefaultValues(form);

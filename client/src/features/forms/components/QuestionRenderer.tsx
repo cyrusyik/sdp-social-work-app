@@ -5,7 +5,7 @@ import { RatingScale } from "@/components/ui/molecules/RatingScale";
 import { TextAreaField } from "@/components/ui/molecules/TextAreaField";
 import { RankingField } from "@/features/forms/components/RankingQuestion";
 import { AppText } from "@/components/ui/atoms/AppText";
-import { formatDateInput } from "@/lib/date";
+import { formatDateInput, isValidSlashDate, todaySlashDate } from "@/lib/date";
 import type { Question } from "@/features/forms/utils/types";
 
 type QuestionRendererProps = {
@@ -24,7 +24,13 @@ export const QuestionRenderer = ({ question, control, name}: QuestionRendererPro
     <Controller 
       control = {control}
       name={name}
-      rules={{ required: question.required ? "此欄位必填" : false}}
+      rules={{
+        required: question.required ? "此欄位必填" : false,
+        validate:
+          question.type === "date"
+            ? (v) => !v || isValidSlashDate(String(v)) || "請輸入有效日期 (YYYY/MM/DD)"
+            : undefined,
+      }}
       render={({ field, fieldState}) => {
         const error = fieldState.error?.message;
 
@@ -34,7 +40,7 @@ export const QuestionRenderer = ({ question, control, name}: QuestionRendererPro
             return (
               <FormField 
                 label={question.label}
-                placeholder={question.placeholder ?? (question.type === "date" ? "YYYY/MM/DD": "")}
+                placeholder={question.placeholder ?? (question.type === "date" ? todaySlashDate() : "")}
                 keyboardType={question.type === "date" ? "number-pad" : "default"}
                 maxLength={question.type === "date" ? 10 : undefined}
                 value={field.value}

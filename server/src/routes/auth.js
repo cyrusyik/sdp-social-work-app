@@ -1,32 +1,37 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const { db } = require('../db');
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { db } = require("../db");
+const { requireAuth } = require("../middleware/auth");
 
 // POST /auth/login -> Verify staffId + password and return a JWT token
-router.post('/login', (req, res) => {
-  const staffId = (req.body.staffId || '').trim();
-  const password = req.body.password || '';
+router.post("/login", (req, res) => {
+  const staffId = (req.body.staffId || "").trim();
+  const password = req.body.password || "";
 
   if (!staffId || !password) {
-    return res.status(400).json({ error: 'staffId and password are required'});
+    return res.status(400).json({ error: "staffId and password are required" });
   }
 
-  const staff = db.prepare(`
+  const staff = db
+    .prepare(
+      `
     SELECT id, staff_id, name, password_hash
     FROM staff
     WHERE staff_id = ?
-  `).get(staffId);
+  `,
+    )
+    .get(staffId);
 
-  if(!staff || !bcrypt.compareSync(password, staff.password_hash)) {
-    return res.status(401).json({ error: 'Invalid staff ID or password'});
+  if (!staff || !bcrypt.compareSync(password, staff.password_hash)) {
+    return res.status(401).json({ error: "Invalid staff ID or password" });
   }
 
   const token = jwt.sign(
     { id: staff.id, staffId: staff.staff_id, name: staff.name },
     process.env.JWT_SECRET,
-    { expiresIn: '1d' }
+    { expiresIn: "1d" },
   );
 
   res.json({
@@ -37,6 +42,69 @@ router.post('/login', (req, res) => {
       name: staff.name,
     },
   });
+});
+
+router.get("/me", requireAuth, (req, res) => {
+  const staff = db
+    .prepare(
+      `
+    SELECT id, staff_id, name
+    FROM staff
+    WHERE staff_id = ?  
+  `,
+    )
+    .get(req.staff.staffId);
+
+  if (!staff) {
+    return res.status(404).json({ error: "Staff not found" });
+  }
+
+  res.json({
+    id: String(staff.id),
+    staffId: staff.staff_id,
+    name: staff.name,
+  });
+});
+
+router.patch("/password", requireAuth, (req, res) => {
+  const currentPassword = req.body.currentPassword || "";
+  const newPassword = req.body.newPassword || "";
+
+  if (!currentPassword || !newPassword) {
+    return res
+      .status(400)
+      .json({ error: "currentPassword and newPassword are required" });
+  }
+  if (newPassword.length < 6) {
+    return res
+      .status(400)
+      .json({ error: "New password must be at least 6 characters" });
+  }
+
+  const staff = db
+    .prepare(
+      `
+    SELECT id, password_hash
+    FROM staff
+    WHERE staff_id = ?
+  `,
+    )
+    .get(req.staff.staffId);
+
+  if (!staff || !bcrypt.compareSync(currentPassword, staff.password_hash)) {
+    return res.status(400).json({ error: "Current password is incorrect" });
+  }
+
+  const nextHash = bcrypt.hashSync(newPassword, 10);
+  db.prepare(
+    `
+    UPDATE staff
+    SET password_hash = ?
+    WHERE id = ?
+  `,
+  ).run(nextHash, staff.id);
+
+  res.json({ updated: true });
 });
 
 module.exports = router;

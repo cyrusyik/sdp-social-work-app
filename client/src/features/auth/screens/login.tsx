@@ -1,4 +1,4 @@
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Alert } from "react-native";
 import { AppText } from "@/components/ui/atoms/AppText";
 import { useState } from "react";
 import { Button } from "@/components/ui/atoms/Button";
@@ -14,6 +14,22 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [staffError, setStaffError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+
+  const forgetPasswordAlert = () => {
+    Alert.alert(
+      '忘記密碼',
+      '請聯絡管理員重設密碼',
+      [
+        {
+          text: '確定',
+          style: 'cancel'
+        },
+      ],
+      {
+        cancelable: true
+      }
+    );
+  }
 
   const handleLogin = async () => {
     if (!staffId.trim()) {
@@ -72,6 +88,8 @@ export default function LoginScreen() {
           />
           <PasswordInput
             id="password"
+            title="輸入你的密碼"
+            placeholder="輸入你的密碼"
             error={!!passwordError}
             errorMessage={passwordError}
             value={password}
@@ -81,7 +99,7 @@ export default function LoginScreen() {
             }}
           />
           <View>
-            <Button label="忘記密碼" variant="inline"></Button>
+            <Button label="忘記密碼" variant="inline" onPress={forgetPasswordAlert}></Button>
           </View>
           <Button
             label="登入"

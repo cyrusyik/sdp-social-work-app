@@ -1,10 +1,5 @@
 // components/ui/organisms/rank-list.tsx
 import { StyleSheet, View } from "react-native";
-import DraggableFlatList, {
-  NestableDraggableFlatList,
-  ScaleDecorator,
-  type RenderItemParams,
-} from "react-native-draggable-flatlist";
 import { AppText } from "@/components/ui/atoms/AppText";
 import { RankItem } from "@/components/ui/molecules/RankItem";
 import { theme } from "@/theme/theme";
@@ -30,26 +25,19 @@ export const RankList = ({ title, items, onChange }: RankListProps) => {
     <View style={styles.wrapper}>
       {title ? <AppText preset="body2" style={styles.title}>{title}</AppText> : null}
 
-      <NestableDraggableFlatList
-        data={items}
-        keyExtractor={(item) => item.id}
-        onDragEnd={({ data }) => onChange(data)}
-        renderItem={({ item, drag, isActive, getIndex }: RenderItemParams<RankListItem>) => {
-          const index = getIndex() ?? 0;
-          return (
-            <ScaleDecorator>
-              <RankItem
-                rank={index + 1}
-                label={item.label}
-                isActive={isActive}
-                onDragStart={drag}
-                onMoveUp={() => onChange(move(items, index, index - 1))}
-                onMoveDown={() => onChange(move(items, index, index + 1))}
-              />
-            </ScaleDecorator>
-          );
-        }}
-      />
+      <View>
+        {items.map((item, index) => (
+          <RankItem 
+            key={item.id}
+            rank={index + 1}
+            label={item.label}
+            canMoveUp={index > 0}
+            canMoveDown={index < items.length - 1}
+            onMoveUp={() => onChange(move(items, index, index - 1))}
+            onMoveDown= {() => onChange(move(items, index, index + 1))}
+          />
+        ))}
+      </View>
     </View>
   );
 };

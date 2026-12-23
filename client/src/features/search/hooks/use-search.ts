@@ -1,5 +1,6 @@
 // features/search/hooks/use-search.ts
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Keyboard } from "react-native";
 import { fetchResults } from "@/features/search/utils/api";
 import type {
   SearchParams,
@@ -10,6 +11,7 @@ import type {
 } from "@/features/search/utils/types";
 import { filterByStatus, sortResults } from "@/features/search/utils/util";
 import type { ExistingClient } from "@/features/forms/utils/types";
+import { getClient } from "@/features/forms/utils/api";
 
 export const useSearch = () => {
   // search inputs
@@ -67,6 +69,7 @@ export const useSearch = () => {
 
   const search = useCallback(async () => {
     if (tab === "client" && !selectedClient) return;
+    Keyboard.dismiss();
 
     const params: SearchParams = {
       tab,
@@ -101,7 +104,17 @@ export const useSearch = () => {
 
       if (!silent) setRefreshing(true);
       try {
-        setResults(await fetchResults(params));
+        const [nextResults, freshClient] = await Promise.all([
+          fetchResults(params),
+          params.tab === "client" && params.clientId
+            ? getClient(params.clientId)
+            : Promise.resolve(null),
+        ]);
+        setResults(nextResults);
+        if (freshClient) {
+          setSelectedClient(freshClient);
+          setQuery(`${freshClient.nameZh} ${freshClient.nameEn}`);
+        }
       } catch {
         if (!silent) setError(true);
       } finally {

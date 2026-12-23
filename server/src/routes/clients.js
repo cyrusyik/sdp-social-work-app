@@ -2,6 +2,17 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../db');
 
+const normalizeClientNames = (body = {}) => ({
+  nameZh: (body.nameZh || '').trim(),
+  nameEn: (body.nameEn || '').trim().replace(/\s+/g, ' ').toUpperCase(),
+});
+
+const toClientDTO = (row) => ({
+  id: String(row.id),
+  nameZh: row.name_zh,
+  nameEn: row.name_en,
+})
+
 // GET /clients?q=陳 -> Search existing clients by Chinese and/or English name
 router.get('/', (req, res) => {
   const q = (req.query.q || '').trim();
@@ -32,15 +43,63 @@ router.get('/', (req, res) => {
   res.json(clients);
 });
 
+router.get('/duplicate', (req, res) => {
+  const {nameZh, nameEn} = normalizeClientNames(req.query);
+  if (!nameZh || !nameEn) {
+    return res.json({ duplicate: null });
+  }
+
+  const existing = db.prepare(`
+    SELECT id, name_zh, name_en
+    FROM clients
+    WHERE name_zh = ? AND name_en = ?
+    LIMIT 1
+  `).get(nameZh, nameEn);
+
+  res.json({ duplicate: existing ? toClientDTO(existing) : null });
+});
+
+router.get('/:id', (req,res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid client id' });
+  }
+
+  const row = db.prepare(`
+    SELECT id, name_zh, name_en
+    FROM clients
+    WHERE id = ?
+  `).get(id);
+
+  if (!row) {
+    return res.status(404).json({ error: 'Client not found' });
+  }
+
+  res.json(toClientDTO(row));
+})
+
+
 // POST /clients -> Create a new client
 router.post('/', (req, res) => {
-  const nameZh = (req.body.nameZh || '').trim();
-  const nameEn = (req.body.nameEn || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  const { nameZh, nameEn} = normalizeClientNames(req.body);
 
   if (!nameZh || !nameEn) {
     return res.status(400).json({ error: 'nameZh and nameEn are required'});
   }
 
+  const duplicate = db.prepare(`
+    SELECT id, name_zh, name_en
+    FROM clients
+    WHERE name_zh = ? AND name_en = ?
+    LIMIT 1
+  `).get(nameZh, nameEn);
+
+  if (duplicate) {
+    return res.status(409).json({
+      error: 'Client already exists',
+      existing: toClientDTO(duplicate),
+    })
+  }
   const result = db.prepare(`
     INSERT INTO clients (name_zh, name_en)
     VALUES (?, ?)
@@ -52,5 +111,40 @@ router.post('/', (req, res) => {
     nameEn,
   });
 });
+
+router.patch('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid client id' });
+  }
+  const existing = db.prepare('SELECT id FROM clients WHERE id = ?').get(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Client not found' });
+  }
+  const { nameZh, nameEn } = normalizeClientNames(req.body);
+  if (!nameZh || !nameEn) {
+    return res.status(400).json({ error: 'nameZh and nameEn are required' });
+  }
+
+  const duplicate = db.prepare(`
+    SELECT id
+    FROM clients
+    WHERE name_zh = ? AND name_en = ? AND id != ?
+    LIMIT 1
+  `).get(nameZh, nameEn, id);
+
+  if (duplicate) {
+    return res.status(409).json({ error: 'Client already exists' });
+  }
+
+  db.prepare(`
+    UPDATE clients
+    SET name_zh = ?, name_en = ?
+    WHERE id = ?
+  `).run(nameZh, nameEn, id);
+
+  res.json({id: String(id), nameZh, nameEn});
+})
+
 
 module.exports = router;

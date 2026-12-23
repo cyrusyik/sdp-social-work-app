@@ -1,14 +1,14 @@
 // components/ui/molecules/rank-item.tsx
 import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/ui/atoms/AppText";
-import { DragHandle } from "@/components/ui/atoms/DragHandle";
 import { theme } from "@/theme/theme";
+import IconButton from "../atoms/IconButton";
 
 type RankItemProps = {
   rank: number;
   label: string;
-  isActive?: boolean;          // true while this item is being dragged
-  onDragStart?: () => void;    // the list's drag() function
+  canMoveUp: boolean;
+  canMoveDown: boolean;
   onMoveUp?: () => void;       // for screen readers, who can't drag
   onMoveDown?: () => void;
 };
@@ -16,8 +16,8 @@ type RankItemProps = {
 export const RankItem = ({
   rank,
   label,
-  isActive = false,
-  onDragStart,
+  canMoveUp,
+  canMoveDown,
   onMoveUp,
   onMoveDown,
 }: RankItemProps) => {
@@ -37,11 +37,30 @@ export const RankItem = ({
     >
       <AppText preset="body1" style={styles.rank}>{rank}.</AppText>
 
-      <View style={[styles.card, isActive && styles.cardActive]}>
+      <View style={[styles.card]}>
         <AppText preset="body1" numberOfLines={1} style={styles.label}>
           {label}
         </AppText>
-        <DragHandle onPressIn={onDragStart} />
+        <View style={styles.actions}>
+          <IconButton 
+            icon="ChevronUpIcon"
+            iconVariant="mini"
+            size="sm"
+            accessibilityLabel={`將${label}上移`}
+            iconColor={theme.colors.primaryText}
+            disabled={!canMoveUp}
+            onPress={onMoveUp}
+          />
+          <IconButton 
+            icon="ChevronDownIcon"
+            iconVariant="mini"
+            size="sm"
+            accessibilityLabel={`將${label}上移`}
+            iconColor={theme.colors.primaryText}
+            disabled={!canMoveDown}
+            onPress={onMoveDown}
+          />
+        </View>
       </View>
     </View>
   );
@@ -72,15 +91,8 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.white,
   },
-  cardActive: {
-    borderColor: theme.colors.strokeActive,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,                             // Android shadow
-  },
   label: { flex: 1, fontSize: theme.typography.body1, color: theme.colors.primaryText },
+  actions: {flexDirection: "row", alignItems: "center"},
 });
 
 export default RankItem;
