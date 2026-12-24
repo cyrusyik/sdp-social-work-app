@@ -5,6 +5,7 @@ const { initDb } = require('./db');
 const authRoutes = require('./routes/auth')
 const clientsRoutes = require('./routes/clients');
 const recordsRoutes = require('./routes/records');
+const voiceRoutes = require('./routes/voice')
 const { requireAuth } = require('./middleware/auth')
 
 const app = express();
@@ -22,6 +23,7 @@ app.get('/health', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/clients', requireAuth, clientsRoutes);
 app.use('/records', requireAuth, recordsRoutes);
+app.use('/voice', requireAuth, voiceRoutes)
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

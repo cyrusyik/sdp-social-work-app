@@ -1,7 +1,5 @@
-// features/forms/screens/FormScreen.tsx
-
 import { useCallback, useEffect, useState } from "react";
-import { Alert, BackHandler } from "react-native";
+import { Alert, BackHandler, Pressable, StyleSheet, View } from "react-native";
 import { Redirect, router, Stack, useLocalSearchParams, useFocusEffect} from "expo-router";
 import { useForm, type FieldValues } from "react-hook-form";
 import { AppText } from "@/components/ui/atoms/AppText";
@@ -17,8 +15,8 @@ import {FormHeader} from "@/features/forms/components/FormHeader";
 import { getSelectedClient } from "@/features/forms/utils/client-store";
 import { getStaff } from "@/lib/api";
 import { todaySlashDate } from "@/lib/date";
+import { VoiceInputModal } from "@/features/forms/components/VoiceInputModal";
 
-// Module-level: it only uses `router`, so it never goes stale inside effects
 const confirmLeave = () =>
   Alert.alert("離開表格?", "你填寫的內容將不會被儲存。", [
     { text: "繼續填寫", style: "cancel" },
@@ -48,6 +46,8 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
     control,
     handleSubmit,
     trigger,
+    getValues,
+    setValue,
     formState: { isDirty },
   } = useForm<FieldValues>({
     defaultValues: buildNewFormDefaults(form, workerName),
@@ -101,6 +101,42 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
 
   const buttonLabel = isLast ? "確認" : "下一頁";
 
+  //audio transcription context
+
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [showTranscript, setShowTranscript] = useState(false);
+
+  const applyVoiceAnswers = (extracted: FieldValues) => {
+    const current = getValues();
+
+    for (const section of form.flatMap((p) => p.sections)) {
+      if (section.id === "basic") continue;
+      const incoming = extracted[section.id];
+      if (!incoming) continue;
+
+      if (section.repeat && Array.isArray(incoming) && incoming.length > 0) {
+        setValue(section.id, incoming, { shouldDirty: true });
+        continue;
+      }
+
+      if (typeof incoming === "object") {
+        for (const [qId, val] of Object.entries(incoming as Record<string, unknown>)) {
+          if (val === null || val === undefined || val === "") continue;
+          const existingVal = current?.[section.id]?.[qId];
+          const isEmpty =
+            existingVal === "" ||
+            existingVal === null ||
+            existingVal === undefined ||
+            (Array.isArray(existingVal) && existingVal.length === 0);
+
+          if (isEmpty) {
+            setValue(`${section.id}.${qId}`, val, { shouldDirty: true });
+          }
+        }
+      }
+    }
+  };
   return (
     <>
       {/* iOS swipe-back would leave the form, so disable it when that could lose answers */}
@@ -113,7 +149,19 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
           formTitle={form[0].title}
           clientName={clientDisplayName(client)}
           onBack={goBack}
-          onMicPress={() => console.log("voice input")} // TODO: voice input
+          onMicPress={() => setVoiceOpen(true)}
+        />
+
+        <VoiceInputModal 
+          visible={voiceOpen}
+          form={form}
+          onClose = {() => setVoiceOpen(false)}
+          onSuccess={({ transcript: text, answers }) => {
+            setTranscript(text);
+            setVoiceOpen(false);
+            applyVoiceAnswers(answers);
+            Alert.alert("自動填表完成", "已將語音內容填入空白欄位，請核對內容後再提交。");
+          }}
         />
 
         <FormScrollContainer>
