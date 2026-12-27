@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../db');
+const { logAudit } = require("../audit");
 
 const escapeLike = (str) => str.replace(/[\\%_]/g, '\\$&');
 const normalizeClientNames = (body = {}) => ({
@@ -111,6 +112,8 @@ router.post('/', (req, res) => {
     VALUES (?, ?)
   `).run(nameZh, nameEn);
 
+  logAudit(req, { action: 'client_created', targetType: 'client', targetId: result.lastInsertRowid });
+
   res.status(201).json({
     id: String(result.lastInsertRowid),
     nameZh,
@@ -152,8 +155,9 @@ router.patch('/:id', (req, res) => {
     WHERE id = ?
   `).run(nameZh, nameEn, id);
 
+  logAudit(req, { action: 'client_updated', targetType: 'client', targetId: id });
+  
   res.json({id: String(id), nameZh, nameEn});
-})
-
+});
 
 module.exports = router;

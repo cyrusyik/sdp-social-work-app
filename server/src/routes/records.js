@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../db');
+const { logAudit } = require("../audit");
 
 const FORM_ALIASES = {
   'visit-prep': 'visit-prep',
@@ -70,6 +71,8 @@ router.post('/', (req, res) => {
     INSERT INTO records (form_id, client_id, staff_id, answers)
     VALUES (?, ?, ?, ?)
   `).run(formId, clientId, staffId, JSON.stringify(answers));
+
+  logAudit(req, { action: 'record_created', targetType: 'record', targetId: result.lastInsertRowid, details: { formId, clientId } });
 
   res.status(201).json({
     id: String(result.lastInsertRowid),
@@ -206,8 +209,11 @@ router.get('/:id', (req, res) => {
     return res.status(404).json({ error: 'Record not found' });
   }
   if (row.staff_id !== req.staff.staffId){
+    logAudit(req, { action: 'record_access_denied', targetType: 'record', targetId: id });
     return res.status(403).json({ error: 'Only the creator can view this record'});
   }
+
+  logAudit(req, { action: 'record_viewed', targetType: 'record', targetId: id });
   res.json({
     id: String(row.id),
     formId: row.form_id,
@@ -234,6 +240,7 @@ router.patch('/:id', (req, res) => {
     return res.status(404).json({ error: 'Record not found' });
   }
   if (existing.staff_id !== req.staff.staffId) {
+    logAudit(req, { action: 'record_access_denied', targetType: 'record', targetId: id });
     return res.status(403).json({ error: 'Only the creator can edit this record'});
   }
   const hasAnswers = answers !== undefined;
@@ -262,6 +269,8 @@ router.patch('/:id', (req, res) => {
 
   const updated = db.prepare('SELECT updated_at FROM records WHERE id = ?').get(id);
 
+  logAudit(req, { action: 'record_updated', targetType: 'record', targetId: id, details: {status: nextStatus}});
+
   res.json({
     id: String(id),
     status: nextStatus,
@@ -279,10 +288,13 @@ router.delete('/:id', (req, res) => {
     return res.status(404).json( {error: 'Record not found'});
   }
   if (existing.staff_id !== req.staff.staffId) {
+    logAudit(req, { action: 'record_access_denied', targetType: 'record', targetId: id });
     return res.status(403).json({error: 'Only the creator can delete this record'});
   }
 
   db.prepare('DELETE FROM records WHERE id = ? AND staff_id = ?').run(id, req.staff.staffId);
+
+  logAudit(req, { action: 'record_deleted', targetType: 'record', targetId: id });
 
   res.json({ deleted: true, id: String(id)});
 })

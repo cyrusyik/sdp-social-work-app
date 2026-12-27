@@ -2,6 +2,8 @@ import * as SecureStore from "expo-secure-store";
 import { appStorage } from "@/lib/storage/app-storage";
 import { router } from "expo-router";
 import { Platform } from "react-native";
+import { endFlow } from "@/features/forms/utils/client-store";
+import { clearDraft } from "@/features/forms/utils/draft-store";
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || (__DEV__ ? "http://localhost:3000" : "");
 
@@ -40,6 +42,8 @@ export const getStaff = () => appStorage.get<StaffUser | null>(STAFF_KEY, null);
 export const saveStaff = (staff: StaffUser) => appStorage.set(STAFF_KEY, staff);
 
 export const clearToken = async () => {
+  clearDraft();
+  endFlow();
   if (isNative) {
     await SecureStore.deleteItemAsync(TOKEN_KEY);
   } else {

@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { db } = require("../db");
 const { requireAuth } = require("../middleware/auth");
+const { logAudit } = require("../audit");
 
 // POST /auth/login -> Verify staffId + password and return a JWT token
 router.post("/login", (req, res) => {
@@ -25,15 +26,32 @@ router.post("/login", (req, res) => {
     .get(staffId);
 
   if (!staff || !bcrypt.compareSync(password, staff.password_hash)) {
+    logAudit(req, {
+      staffId,
+      action: "login_failed",
+      targetType: "staff",
+      targetId: staffId,
+    });
     return res.status(401).json({ error: "Invalid staff ID or password" });
   }
 
   const token = jwt.sign(
-    { id: staff.id, staffId: staff.staff_id, name: staff.name, tokenVersion: staff.token_version},
+    {
+      id: staff.id,
+      staffId: staff.staff_id,
+      name: staff.name,
+      tokenVersion: staff.token_version,
+    },
     process.env.JWT_SECRET,
     { expiresIn: "1d" },
   );
 
+  logAudit(req, {
+    staffId: staff.staff_id,
+    action: "login_success",
+    targetType: "staff",
+    targetId: staff.staff_id,
+  });
   res.json({
     token,
     staff: {
@@ -75,14 +93,23 @@ router.patch("/password", requireAuth, (req, res) => {
       .status(400)
       .json({ error: "currentPassword and newPassword are required" });
   }
-  if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+  if (
+    newPassword.length < 8 ||
+    !/[A-Za-z]/.test(newPassword) ||
+    !/\d/.test(newPassword)
+  ) {
     return res
       .status(400)
-      .json({ error: "New password must be at least 8 characters and include letters and numbers" });
+      .json({
+        error:
+          "New password must be at least 8 characters and include letters and numbers",
+      });
   }
 
   if (newPassword === currentPassword) {
-    return res.status(400).json({ error: "New password must different from current password" })
+    return res
+      .status(400)
+      .json({ error: "New password must different from current password" });
   }
 
   const staff = db
@@ -117,6 +144,11 @@ router.patch("/password", requireAuth, (req, res) => {
     { expiresIn: "1d" },
   );
 
+  logAudit(req, {
+    action: "password_changed",
+    targetType: "staff",
+    targetId: staff.staff_id,
+  });
   res.json({ updated: true, token: freshToken });
 });
 
