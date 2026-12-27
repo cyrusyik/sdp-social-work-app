@@ -51,7 +51,10 @@ export default function LoginScreen() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ staffId: staffId.trim(), password }),
       });
-
+      if (res.status === 429){
+        setPasswordError("登入嘗試次數過多，請 15 分鐘後再試");
+        return;
+      }
       if (!res.ok) {
         setPasswordError("職員編號或密碼不正確");
         return;

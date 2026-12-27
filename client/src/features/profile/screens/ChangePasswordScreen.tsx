@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/ui/molecules/PasswordInput";
 import { ScreenHeader } from "@/components/ui/molecules/ScreenHeader";
 import { changePassword } from "@/features/profile/utils/api";
 import { theme } from "@/theme/theme";
+import { Icon } from "@/components/ui/atoms/Icon";
 
 export default function ChangePasswordScreen() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -17,6 +18,8 @@ export default function ChangePasswordScreen() {
   const [newError, setNewError] = useState("");
   const [confirmError, setConfirmError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [lengthCheck, setLengthCheck] = useState(false);
+  const [stringCheck, setStringCheck] = useState(false);
 
   const handleSave = async () => {
     let hasError = false;
@@ -28,8 +31,10 @@ export default function ChangePasswordScreen() {
     if (!newPassword) {
       setNewError("請輸入新密碼");
       hasError = true;
-    } else if (newPassword.length < 6) {
-      setNewError("新密碼須至少 6 個字元");
+    } else if (newPassword === currentPassword) {
+      setNewError("新密碼不可與目前密碼相同");
+      hasError = true;
+    } else if (!lengthCheck || !stringCheck) {
       hasError = true;
     }
     if (!confirmPassword) {
@@ -53,13 +58,27 @@ export default function ChangePasswordScreen() {
       ]);
     } catch (err) {
       const isWrongCurrent =
-        err instanceof Error && (err.message.includes("400") || err.message.includes("401"));
+        err instanceof Error &&
+        (err.message.includes("400") || err.message.includes("401"));
       if (isWrongCurrent) {
         setCurrentError("目前密碼不正確");
       } else {
         Alert.alert("更改失敗", "請稍後再試");
       }
       setSaving(false);
+    }
+  };
+
+  const checkNewPassword = (pw: string) => {
+    if (pw.length >= 8) {
+      setLengthCheck(true);
+    } else {
+      setLengthCheck(false);
+    }
+    if (/[A-Za-z]/.test(pw) && /\d/.test(pw)) {
+      setStringCheck(true);
+    } else {
+      setStringCheck(false);
     }
   };
 
@@ -85,17 +104,46 @@ export default function ChangePasswordScreen() {
         </View>
 
         <View style={styles.field}>
-          <AppText preset="body2">新密碼（至少 6 個字元）</AppText>
+          <AppText preset="body2">新密碼</AppText>
           <PasswordInput
-            placeholder="輸入新密碼（至少 6 個字元）"
+            placeholder="輸入新密碼"
             value={newPassword}
             onChangeText={(t) => {
               setNewPassword(t);
               setNewError("");
+              checkNewPassword(t);
             }}
             error={!!newError}
             errorMessage={newError}
           />
+          <View style={styles.hintRow}>
+            <Icon
+              name={lengthCheck ? "CheckIcon" : "XMarkIcon"}
+              variant="mini"
+              color={lengthCheck ? theme.colors.pass : theme.colors.alert}
+              size={20}
+            />
+            <AppText
+              preset="body2"
+              style={lengthCheck ? styles.hintTextPassed : styles.hintTextError}
+            >
+              至少八個字元
+            </AppText>
+          </View>
+          <View style={styles.hintRow}>
+            <Icon
+              name={stringCheck ? "CheckIcon" : "XMarkIcon"}
+              variant="mini"
+              color={stringCheck ? theme.colors.pass : theme.colors.alert}
+              size={20}
+            />
+            <AppText
+              preset="body2"
+              style={stringCheck ? styles.hintTextPassed : styles.hintTextError}
+            >
+              含英文字母及數字
+            </AppText>
+          </View>
         </View>
 
         <View style={styles.field}>
@@ -127,4 +175,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 0 },
   form: { gap: theme.spacing.md },
   field: { gap: theme.spacing.xs },
+  hintTextPassed: { color: theme.colors.pass },
+  hintTextError: { color: theme.colors.alert },
+  hintRow: { flexDirection: "row", alignItems: 'center'},
 });

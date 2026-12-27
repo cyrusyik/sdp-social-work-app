@@ -1,7 +1,17 @@
+import * as SecureStore from "expo-secure-store";
 import { appStorage } from "@/lib/storage/app-storage";
 import { router } from "expo-router";
+import { Platform } from "react-native";
 
-export const API_URL = "http://localhost:3000";
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || (__DEV__ ? "http://localhost:3000" : "");
+
+if (!API_URL) {
+  throw new Error("EXPO_PUBLIC_API_URL must be configured for production builds");
+}
+
+if (!__DEV__ && !API_URL.startsWith("https://")) {
+  throw new Error("Production EXPO_PUBLIC_API_URL must use https://");
+}
 
 const TOKEN_KEY = "auth_token";
 const STAFF_KEY = "auth_staff";
@@ -12,14 +22,29 @@ export type StaffUser = {
   name: string;
 };
 
-export const getToken = () => appStorage.get<string | null>(TOKEN_KEY, null);
-export const saveToken = (token: string) => appStorage.set(TOKEN_KEY, token);
+const isNative = Platform.OS !== "web";
+
+export const getToken = async (): Promise<string | null> => {
+  if (isNative) return SecureStore.getItemAsync(TOKEN_KEY);
+  return appStorage.get<string | null>(TOKEN_KEY, null);
+};
+export const saveToken = async (token: string): Promise<void> => {
+  if (isNative) {
+    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    return;
+  }
+  await appStorage.set(TOKEN_KEY, token);
+};
 
 export const getStaff = () => appStorage.get<StaffUser | null>(STAFF_KEY, null);
 export const saveStaff = (staff: StaffUser) => appStorage.set(STAFF_KEY, staff);
 
 export const clearToken = async () => {
-  await appStorage.remove(TOKEN_KEY);
+  if (isNative) {
+    await SecureStore.deleteItemAsync(TOKEN_KEY);
+  } else {
+    await appStorage.remove(TOKEN_KEY);
+  }
   await appStorage.remove(STAFF_KEY);
 };
 

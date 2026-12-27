@@ -17,7 +17,7 @@ router.post("/login", (req, res) => {
   const staff = db
     .prepare(
       `
-    SELECT id, staff_id, name, password_hash
+    SELECT id, staff_id, name, password_hash, token_version
     FROM staff
     WHERE staff_id = ?
   `,
@@ -29,7 +29,7 @@ router.post("/login", (req, res) => {
   }
 
   const token = jwt.sign(
-    { id: staff.id, staffId: staff.staff_id, name: staff.name },
+    { id: staff.id, staffId: staff.staff_id, name: staff.name, tokenVersion: staff.token_version},
     process.env.JWT_SECRET,
     { expiresIn: "1d" },
   );
@@ -75,16 +75,20 @@ router.patch("/password", requireAuth, (req, res) => {
       .status(400)
       .json({ error: "currentPassword and newPassword are required" });
   }
-  if (newPassword.length < 6) {
+  if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
     return res
       .status(400)
-      .json({ error: "New password must be at least 6 characters" });
+      .json({ error: "New password must be at least 8 characters and include letters and numbers" });
+  }
+
+  if (newPassword === currentPassword) {
+    return res.status(400).json({ error: "New password must different from current password" })
   }
 
   const staff = db
     .prepare(
       `
-    SELECT id, password_hash
+    SELECT id, staff_id, name, password_hash, token_version
     FROM staff
     WHERE staff_id = ?
   `,
@@ -95,16 +99,25 @@ router.patch("/password", requireAuth, (req, res) => {
     return res.status(400).json({ error: "Current password is incorrect" });
   }
 
+  const nextVersion = staff.token_version + 1;
   const nextHash = bcrypt.hashSync(newPassword, 10);
-  db.prepare(
-    `
-    UPDATE staff
-    SET password_hash = ?
-    WHERE id = ?
-  `,
-  ).run(nextHash, staff.id);
 
-  res.json({ updated: true });
+  db.prepare(
+    `UPDATE staff SET password_hash = ?, token_version = ? WHERE id = ?`,
+  ).run(nextHash, nextVersion, staff.id);
+
+  const freshToken = jwt.sign(
+    {
+      id: staff.id,
+      staffId: staff.staff_id,
+      name: staff.name,
+      tokenVersion: nextVersion,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" },
+  );
+
+  res.json({ updated: true, token: freshToken });
 });
 
 module.exports = router;

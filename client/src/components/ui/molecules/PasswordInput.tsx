@@ -84,21 +84,19 @@ export const PasswordInput = ({
           />
         )}
       </View>
-      <View style={{ height: 20 }}>
-        {error ? (
-          <View style={styles.errorMessageContainer}>
-            <Icon
-              name="ExclamationTriangleIcon"
-              variant="mini"
-              color={theme.colors.alert}
-              size={24}
-            />
-            <AppText preset="body2" style={styles.errorMessage}>
-              {errorMessage}
-            </AppText>
-          </View>
-        ) : null}
-      </View>
+      {errorMessage ? (
+        <View style={styles.errorMessageContainer}>
+          <Icon
+            name="ExclamationTriangleIcon"
+            variant="mini"
+            color={theme.colors.alert}
+            size={20}
+          />
+          <AppText preset="body2" style={styles.errorMessage}>
+            {errorMessage}
+          </AppText>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -134,7 +132,7 @@ const styles = StyleSheet.create({
   errorMessageContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing.sm,
+    gap: theme.spacing.xs,
   },
   errorMessage: {
     color: theme.colors.alert,

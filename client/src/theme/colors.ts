@@ -9,7 +9,7 @@ export const colors = {
   secondaryText: "#959595",
   alert: "#F61717",
   alertActive: "#D30909",
-  pass: "#2FDB3D",
+  pass: "#0ea71b",
   primary: "#112664",
   secondary: "#64748B",
   primaryActive: "#0B1A45",

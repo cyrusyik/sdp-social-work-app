@@ -9,6 +9,10 @@ function initDb() {
   const schemaPath = path.join(__dirname, '../schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   db.exec(schemaSql);
+  const staffCols = db.prepare(`PRAGMA table_info(staff)`).all();
+  if (!staffCols.some((c) => c.name === 'token_version')) {
+    db.exec(`ALTER TABLE staff ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0;`);
+  }
   console.log('SQLite database ready.');
 }
 
