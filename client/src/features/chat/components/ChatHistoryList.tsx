@@ -14,6 +14,7 @@ import { IconButton } from "@/components/ui/atoms/IconButton";
 import type { ChatSession } from "@/features/chat/utils/types";
 import { formatLocalDate } from "@/lib/date";
 import { theme } from "@/theme/theme";
+import { ChatHistorySkeleton } from "@/features/chat/components/ChatSkeleton";
 
 type ChatHistoryListProps = {
   sessions: ChatSession[];
@@ -59,11 +60,7 @@ export const ChatHistoryList = ({
   };
 
   if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color={theme.colors.primary} />
-      </View>
-    );
+    return <ChatHistorySkeleton />;
   }
 
   return (
@@ -191,8 +188,8 @@ const styles = StyleSheet.create({
     marginHorizontal: theme.spacing.md,
     marginTop: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
-    height: 42,
-    borderRadius: theme.radius.lg,
+    height: 40,
+    borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.stroke,
     backgroundColor: theme.colors.white,
@@ -223,7 +220,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: theme.spacing.sm,
     padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.stroke,
     backgroundColor: theme.colors.white,

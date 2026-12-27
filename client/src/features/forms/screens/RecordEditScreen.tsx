@@ -13,6 +13,7 @@ import { getRecord, updateRecord, type RecordDetail } from "@/features/forms/uti
 import { getForm } from "@/features/forms/utils/forms";
 import { buildDefaultValues, buildItem, stripHiddenAnswers } from "@/features/forms/utils/helpers";
 import type { Form } from "@/features/forms/utils/types";
+import {RecordDetailSkeleton} from "@/features/forms/components/RecordDetailSkeleton";
 
 const confirmDiscard = () =>
   Alert.alert("放棄修改？", "你所作的修改將不會被儲存。", [
@@ -131,8 +132,8 @@ export default function RecordEditScreen() {
 
   if (loading) {
     return (
-      <Screen scroll={false} contentStyle={styles.center}>
-        <Spinner size="lg" />
+      <Screen scroll={false}>
+        <RecordDetailSkeleton />
       </Screen>
     );
   }

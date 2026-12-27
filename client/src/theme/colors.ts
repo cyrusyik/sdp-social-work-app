@@ -28,7 +28,8 @@ export const colors = {
     colors: ['#1C3C97', '#112664'] as const,
     start: { x: 0, y: 0 },
     end: { x: 1, y: 1 },
-  }
+  },
+  skeleton: "#E2E8F0",
 };
 
 export const globalStyles = StyleSheet.create({

@@ -10,7 +10,6 @@ import Divider from "@/components/ui/atoms/Divider";
 import Input from "@/components/ui/atoms/Input";
 import DateField from "@/components/ui/molecules/DateField";
 import { AppText } from "@/components/ui/atoms/AppText";
-import { Button } from "@/components/ui/atoms/Button";
 import { theme } from "@/theme/theme";
 import { useCallback } from "react";
 import { router, useFocusEffect } from "expo-router";

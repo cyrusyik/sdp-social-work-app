@@ -32,6 +32,7 @@ import { ChatClientSelector } from "@/features/chat/components/ChatClientSelecto
 import { ExistingClient } from "@/features/forms/utils/types";
 import { theme } from "@/theme/theme";
 import { PendingChatClient } from "@/features/chat/utils/chat-context";
+import { ChatMessagesSkeleton } from "@/features/chat/components/ChatSkeleton";
 
 type ChatModalSheetProps = {
   visible: boolean;
@@ -418,9 +419,7 @@ export const ChatModalSheet = ({ visible, onClose, pendingClient, onPendingClien
           onDeleteSession={handleDeleteSession}
         />
       ) : loadingHistory ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={theme.colors.primary} />
-        </View>
+        <ChatMessagesSkeleton />
       ) : (
         <FlatList
           ref={listRef}

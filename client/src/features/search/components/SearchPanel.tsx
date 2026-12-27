@@ -149,15 +149,15 @@ const styles = StyleSheet.create({
   container: {
     gap: theme.spacing.md,
     paddingBottom: theme.spacing.md,
-    zIndex: 20, // sits above Divider and ResultHeader below SearchPanel
+    zIndex: 20,
   },
   clientBox: {
     position: "relative",
-    zIndex: 20, // sits above AdvancedSearchToggle and the Search button
+    zIndex: 20,
   },
   suggestions: {
     position: "absolute",
-    top: "100%",   // anchors right at the bottom edge of SearchInput
+    top: "100%",
     marginTop: theme.spacing.xs,
     left: 0,
     right: 0,
@@ -168,7 +168,6 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
     padding: theme.spacing.sm,
     gap: theme.spacing.xs,
-    // Drop shadow so it clearly floats over elements underneath
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,

@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/molecules/NativeActionMenu";
 import { theme } from "@/theme/theme";
 import { useChatLauncher } from "@/features/chat/utils/chat-context";
+import {RecordDetailSkeleton} from "@/features/forms/components/RecordDetailSkeleton";
 
 export default function RecordDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -59,8 +60,8 @@ export default function RecordDetailScreen() {
 
   if (loading && !record) {
     return (
-      <Screen scroll={false} contentStyle={styles.center}>
-        <Spinner size="lg" />
+      <Screen scroll={false}>
+        <RecordDetailSkeleton />
       </Screen>
     );
   }
