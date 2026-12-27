@@ -31,10 +31,13 @@ import { updateChatSessionClient } from "@/features/chat/utils/api";
 import { ChatClientSelector } from "@/features/chat/components/ChatClientSelector";
 import { ExistingClient } from "@/features/forms/utils/types";
 import { theme } from "@/theme/theme";
+import { PendingChatClient } from "@/features/chat/utils/chat-context";
 
 type ChatModalSheetProps = {
   visible: boolean;
   onClose: () => void;
+  pendingClient: PendingChatClient | null;
+  onPendingClientHandled: () => void;
 };
 
 const GENERAL_PROMPTS = [
@@ -49,7 +52,7 @@ const CLIENT_PROMPTS = [
   "為下次實地探訪建議重點問題",
 ];
 
-export const ChatModalSheet = ({ visible, onClose }: ChatModalSheetProps) => {
+export const ChatModalSheet = ({ visible, onClose, pendingClient, onPendingClientHandled }: ChatModalSheetProps) => {
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
@@ -71,7 +74,7 @@ export const ChatModalSheet = ({ visible, onClose }: ChatModalSheetProps) => {
 
   // Load the most recent session (or create one) the first time the sheet opens
   useEffect(() => {
-    if (!visible || sessionId) return;
+    if (!visible || sessionId || pendingClient) return;
     let cancelled = false;
     setLoadingHistory(true);
     setError(null);
@@ -101,7 +104,67 @@ export const ChatModalSheet = ({ visible, onClose }: ChatModalSheetProps) => {
     return () => {
       cancelled = true;
     };
-  }, [visible, sessionId]);
+  }, [visible, sessionId, pendingClient]);
+
+  useEffect(() => {
+    if (!visible || !pendingClient) return;
+    let cancelled = false;
+
+    (async () => {
+      setViewMode("chat");
+      setClientPickerOpen(false);
+      setError(null);
+      setLoadingHistory(true);
+      try {
+        let currentSessions = sessions;
+        if (currentSessions.length === 0) {
+          currentSessions = await listChatSessions();
+        }
+        let targetId = sessionId;
+        const shouldCreateNew = !targetId || messages.length > 0;
+
+        if (shouldCreateNew) {
+          const created = await createChatSession();
+          targetId = created.id;
+          currentSessions = [created, ...currentSessions];
+          if (!cancelled) {
+            setSessionId(created.id);
+            setSessionTitle("AI 社工助手");
+            setMessages([]);
+          }
+        }
+
+        const updated = await updateChatSessionClient(
+          targetId!,
+          pendingClient.id,
+        );
+
+        if (!cancelled) {
+          setClientId(updated.clientId);
+          setClientName(updated.clientName ?? pendingClient.displayName);
+          setSessions(
+            currentSessions.map((s) =>
+            s.id === targetId ? {
+              ...s,
+              clientId: updated.clientId,
+              clientName: updated.clientName ?? pendingClient.displayName,
+            } : s,),
+          );
+        }
+      } catch {
+        if (!cancelled) setError("無法載入此案主對話，請稍後再試");
+      } finally {
+        if (!cancelled) {
+          setLoadingHistory(false);
+          onPendingClientHandled?.();
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, pendingClient])
 
   const refreshSessions = async () => {
     setLoadingSessions(true);

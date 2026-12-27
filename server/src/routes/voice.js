@@ -94,7 +94,7 @@ router.post('/autofill', upload.single('audio'), async (req, res) => {
     res.json({ transcript, answers: rawAnswers });
   } catch (err) {
     console.error('Voice autofill error: ', err);
-    res.status(500).json({ error: 'Failed to process video recording' });
+    res.status(500).json({ error: 'Failed to process audio' });
   } finally {
     fs.unlink(req.file.path, () => {});
   }

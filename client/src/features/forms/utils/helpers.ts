@@ -78,3 +78,65 @@ export const stripHiddenAnswers = (form: Form, data: FieldValues): FieldValues =
 };
 
 export const clientDisplayName = (c: Client) => `${c.nameZh} ${c.nameEn}`.trim();
+
+const formatQuestionAnswer = (q: InputQuestion, value: unknown): string => {
+  switch(q.type) {
+    case "text":
+    case "date":
+    case "textarea":
+      return typeof value === "string" && value.trim() ? value.trim() : "（未填寫）";
+    case "checkbox": {
+      const picked = Array.isArray(value) ? (value as string[]) : [];
+      const labels = q.options.filter((o) => picked.includes(o.value)).map((o) => o.label);
+      return labels.length > 0 ? labels.join("、") : "（未選擇）";
+    }
+    case "rating":
+      return typeof value === "number" ? `${value} / 5` : "（未評分）";
+    case "ranking": {
+      const ids = Array.isArray(value) ? (value as string[]) : [];
+      const labels = ids.map((id, i) => `${i+1}. ${q.items.find((x) => x.id === id)?.label ?? id}`);
+      return labels.length > 0 ? labels.join("\n ") : "（未排序）";
+    }
+  }
+};
+
+export const formatRecordSummaryText = (
+  form: Form,
+  meta: {
+    formTitle: string;
+    clientName: string;
+    status: "ongoing" | "closed";
+    createdDate: string;
+    updatedDate: string;
+  },
+  answers: FieldValues,
+): string => {
+  const lines: string[] = [
+    `【${meta.formTitle}】`,
+    `案主：${meta.clientName}`,
+    `狀態：${meta.status === "closed" ? "已結案" : "跟進中"}`,
+    `建立日期：${meta.createdDate}｜最後修改：${meta.updatedDate}`,
+    "------------------------",
+  ];
+
+  for (const section of form.flatMap((p) => p.sections)) {
+    const data = answers[section.id];
+    if (section.repeat) {
+      const items: Record<string, unknown>[] = Array.isArray(data) ? data : [];
+      items.forEach((item, idx) => {
+        lines.push(`\n[${section.repeat!.itemTitle.replace("{n}", chineseNumber(idx + 1))}]`);
+        for (const q of section.questions.filter(isInputQuestion).filter((q) => isVisible(q, item))) {
+          lines.push(`• ${q.label}：${formatQuestionAnswer(q, item[q.id])}`);
+        }
+      });
+    } else {
+      const values = (data ?? {}) as Record<string, unknown>;
+      if (section.title) lines.push(`\n[${section.title}]`);
+      for (const q of section.questions.filter(isInputQuestion).filter((q) => isVisible(q, values))){
+        lines.push(`• ${q.label}：${formatQuestionAnswer(q, values[q.id])}`);
+      }
+    }
+  }
+
+  return lines.join("\n");
+};

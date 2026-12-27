@@ -88,7 +88,7 @@ export default function Review() {
           accessibilityLabel="確認提交"
           icon="CheckIcon"
           iconVariant="micro"
-          disabled={!confirmed}
+          disabled={!confirmed || submitting}
           onPress={handleConfirm}
         />
       </ScrollView>

@@ -3,16 +3,22 @@ const { db, initDb } = require('./db');
 
 initDb();
 
-const staffId = 'SW001';
-const name = '陳社工';
-const passwordHash = bcrypt.hashSync('123456', 10);
+const sampleStaff = [
+  ['SW001', '陳社工', '123456'],
+  ['SW002', '林社工', '234567'],
+  ['SW003', '張督導', '345678'],
+];
 
-db.prepare(`
+const insertStaff = db.prepare(`
   INSERT OR IGNORE INTO staff (staff_id, name, password_hash)
   VALUES (?, ?, ?)
-`).run(staffId, name, passwordHash);
+`);
 
-console.log('Seeded staff account: SW001 / 123456');
+for (const [staffId, name, password] of sampleStaff) {
+  insertStaff.run(staffId, name, bcrypt.hashSync(password, 10));
+}
+
+console.log('Seeded staff accounts: SW001, SW002, SW003');
 
 const sampleClients = [
   ['陳大文', 'CHAN TAI MAN'],

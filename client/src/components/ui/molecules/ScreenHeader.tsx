@@ -5,10 +5,11 @@ import { IconButton } from "@/components/ui/atoms/IconButton";
 import { theme } from "@/theme/theme";
 
 type ScreenHeaderProps = {
-  onBack?: () => void;          // back button only renders when this is provided
+  onBack?: () => void; // back button only renders when this is provided
   backLabel?: string;
-  children?: ReactNode;         // optional content under the title, e.g. FormMetaBar
+  children?: ReactNode; // optional content under the title, e.g. FormMetaBar
   style?: StyleProp<ViewStyle>;
+  rightAction?: ReactNode;
 };
 
 export const ScreenHeader = ({
@@ -16,19 +17,27 @@ export const ScreenHeader = ({
   backLabel = "返回",
   children,
   style,
+  rightAction,
 }: ScreenHeaderProps) => {
   return (
     <View style={[styles.container, style]}>
-      {onBack ? (
-        <IconButton
-          icon="ChevronLeftIcon"
-          size="lg"
-          accessibilityLabel={backLabel}
-          iconColor={theme.colors.primaryText}
-          iconVariant="mini"
-          onPress={onBack}
-          style={styles.back}
-        />
+      {onBack || rightAction ? (
+        <View style={styles.topBar}>
+          {onBack ? (
+            <IconButton
+              icon="ChevronLeftIcon"
+              size="lg"
+              accessibilityLabel={backLabel}
+              iconColor={theme.colors.primaryText}
+              iconVariant="mini"
+              onPress={onBack}
+              style={styles.back}
+            />
+          ) : (
+            <View />
+          )}
+          {rightAction ? <View style={styles.right}>{rightAction}</View> : null}
+        </View>
       ) : null}
       {children}
     </View>
@@ -44,7 +53,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   back: {
-    marginLeft: -theme.spacing.sm,   // optically align the arrow with the title's left edge
+    marginLeft: -theme.spacing.sm,
     alignSelf: "flex-start",
     backgroundColor: theme.colors.whiteActive,
   },
@@ -55,19 +64,17 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   title: {
-    flex: 1,                         // lets long titles wrap instead of pushing the action off-screen
+    flex: 1,
     fontSize: theme.typography.h1,
     fontWeight: "700",
     color: theme.colors.primaryText,
   },
   right: { flexShrink: 0 },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
 });
 
 export default ScreenHeader;
-
-{/* <ScreenHeader
-  title="填寫表格"
-  onBack={navigation.goBack}
->
-  <FormMetaBar status="已結案" clientName="陳大文 CHAN T.M." />
-</ScreenHeader> */}

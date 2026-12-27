@@ -4,7 +4,9 @@ import { Redirect, router, Stack, useLocalSearchParams, useFocusEffect} from "ex
 import { useForm, type FieldValues } from "react-hook-form";
 import { AppText } from "@/components/ui/atoms/AppText";
 import { Button } from "@/components/ui/atoms/Button";
+import { Icon } from "@/components/ui/atoms/Icon";
 import { Screen } from "@/components/ui/atoms/Screen";
+import { theme } from "@/theme/theme";
 import { DynamicFormRenderer } from "@/features/forms/components/DynamicFormRenderer";
 import { FormScrollContainer } from "@/features/forms/components/FormScrollContainer";
 import { clearDraft, isSubmitted, saveDraft } from "@/features/forms/utils/draft-store";
@@ -165,6 +167,44 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
         />
 
         <FormScrollContainer>
+          {transcript ? (
+            <View style={styles.transcriptCard}>
+              <Pressable
+                style={styles.transcriptHeader}
+                onPress={() => setShowTranscript((prev) => !prev)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showTranscript }}
+              >
+                <View style={styles.transcriptTitleRow}>
+                  <Icon
+                    name="DocumentTextIcon"
+                    size={18}
+                    color={theme.colors.primary}
+                  />
+                  <AppText preset="body2Bold" style={styles.transcriptTitle}>
+                    語音逐字稿
+                  </AppText>
+                </View>
+                <Icon
+                  name={showTranscript ? "ChevronUpIcon" : "ChevronDownIcon"}
+                  variant="mini"
+                  size={18}
+                  color={theme.colors.secondaryText}
+                />
+              </Pressable>
+
+              {showTranscript ? (
+                <AppText
+                  preset="body2"
+                  selectable
+                  style={styles.transcriptBody}
+                >
+                  {transcript}
+                </AppText>
+              ) : null}
+            </View>
+          ) : null}
+
           <DynamicFormRenderer page={page} control={control} />
 
           <Button
@@ -204,3 +244,32 @@ export default function FormScreen() {
   // key: opening a different form resets the form state
   return <FormContent key={id} formId={id} form={form} client={client} workerName={workerName}/>;
 }
+
+const styles = StyleSheet.create({
+  transcriptCard: {
+    backgroundColor: theme.colors.white,
+    borderWidth: 1,
+    borderColor: theme.colors.stroke,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    gap: theme.spacing.sm,
+  },
+  transcriptHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  transcriptTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.xs,
+  },
+  transcriptTitle: {
+    color: theme.colors.primary,
+  },
+  transcriptBody: {
+    color: theme.colors.secondary,
+    lineHeight: 20,
+  },
+});

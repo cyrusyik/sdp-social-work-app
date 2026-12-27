@@ -1,4 +1,5 @@
 import { appStorage } from "@/lib/storage/app-storage";
+import { router } from "expo-router";
 
 export const API_URL = "http://localhost:3000";
 
@@ -42,6 +43,7 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
 
   if (res.status === 401) {
     await clearToken(); // token expired or invalid
+    router.replace('/(auth)/login');
   }
 
   if (!res.ok) {

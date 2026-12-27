@@ -41,6 +41,12 @@
           "imageWidth": 76
         }
       ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow social worker app to access your microphone to record audio."
+        }
+      ],
       "expo-font",
       "expo-image",
       "expo-status-bar",

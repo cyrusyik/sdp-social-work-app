@@ -1,4 +1,6 @@
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { initDb } = require('./db');
@@ -15,6 +17,7 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+fs.mkdirSync(path.join(__dirname, '../uploads'), { recursive: true });
 initDb();
 
 app.get('/health', (req, res) => {

@@ -5,21 +5,29 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FAB } from "@/components/ui/atoms/FloatingActionButton";
 import { ChatModalSheet } from "@/features/chat/components/ChatModalSheet";
 import { theme } from "@/theme/theme";
+import { PendingChatClient, ChatContext } from "@/features/chat/utils/chat-context";
 
 const RootLayout = () => {
+  const [pendingClient, setPendingClient] = useState<PendingChatClient | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const insets = useSafeAreaInsets();
+  const openChatWithClient = (client: PendingChatClient) => {
+    setPendingClient(client);
+    setChatOpen(true);
+  }
 
   return (
-    <View style={styles.container}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-      </Stack>
+    <ChatContext.Provider value={{ openChatWithClient }}>
+      <View style={styles.container}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+        </Stack>
 
-      <FAB onPress={() => setChatOpen(true)} style={[styles.fab, { bottom: insets.bottom + 84}]}/>
+        <FAB onPress={() => setChatOpen(true)} style={[styles.fab, { bottom: insets.bottom + 84}]}/>
 
-      <ChatModalSheet visible={chatOpen} onClose={() => setChatOpen(false)} />
-    </View>
+        <ChatModalSheet visible={chatOpen} onClose={() => setChatOpen(false)} pendingClient={pendingClient} onPendingClientHandled={() => setPendingClient(null)}/>
+      </View>
+    </ChatContext.Provider>
   );
 };
 

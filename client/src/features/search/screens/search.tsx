@@ -14,15 +14,18 @@ import { Button } from "@/components/ui/atoms/Button";
 import { theme } from "@/theme/theme";
 import { useCallback } from "react";
 import { router, useFocusEffect } from "expo-router";
+import { useChatLauncher } from "@/features/chat/utils/chat-context";
+import { NativeActionMenu } from "@/components/ui/molecules/NativeActionMenu";
 
 export const SearchScreen = () => {
   const s = useSearch();
   const { refresh } = s;
+  const { openChatWithClient } = useChatLauncher();
 
   useFocusEffect(
     useCallback(() => {
       refresh({ silent: true });
-    }, [refresh])
+    }, [refresh]),
   );
 
   const emptyText = s.error
@@ -81,23 +84,36 @@ export const SearchScreen = () => {
             {s.tab === "client" && s.hasSearched && s.selectedClient ? (
               <View style={styles.clientCard}>
                 <View style={styles.clientInfo}>
-                  <AppText preset="body1Bold">{s.selectedClient.nameZh}</AppText>
+                  <AppText preset="body1Bold">
+                    {s.selectedClient.nameZh}
+                  </AppText>
                   <AppText preset="body2" style={styles.clientEn}>
                     {s.selectedClient.nameEn}
                   </AppText>
                 </View>
-                <Button
-                  label="編輯案主"
-                  variant="secondary"
-                  fullWidth={false}
-                  icon="PencilSquareIcon"
-                  iconVariant="micro"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/clients/[id]/edit",
-                      params: { id: s.selectedClient!.id },
-                    })
-                  }
+                <NativeActionMenu
+                  items={[
+                    {
+                      id: "ask-ai",
+                      label: "向AI查詢此案主",
+                      systemImage: "sparkles",
+                      onPress: () =>
+                        openChatWithClient({
+                          id: s.selectedClient!.id,
+                          displayName: `${s.selectedClient!.nameZh} (${s.selectedClient!.nameEn})`,
+                        }),
+                    },
+                    {
+                      id: "edit-client",
+                      label: "編輯案主資料",
+                      systemImage: "pencil",
+                      onPress: () =>
+                        router.push({
+                          pathname: "/clients/[id]/edit",
+                          params: { id: s.selectedClient!.id},
+                        }),
+                    },
+                  ]}
                 />
               </View>
             ) : null}
@@ -124,13 +140,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: theme.spacing.md,
     marginTop: theme.spacing.md,
-    padding: theme.spacing.md,
+    paddingHorizontal: theme.spacing.md,
     borderWidth: 1,
     borderColor: theme.colors.stroke,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.white,
   },
-  clientInfo: { flex: 1, gap: 2 },
+  clientInfo: { flex: 1, gap: theme.spacing.sm, flexDirection: 'row', alignItems: 'center'},
   clientEn: { color: theme.colors.secondaryText },
 });
 
