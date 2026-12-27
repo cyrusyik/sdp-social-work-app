@@ -52,11 +52,12 @@ const collectAnswerText = (value, out = []) => {
 
 // POST /records -> Save a submitted form
 router.post('/', (req, res) => {
-  const formId = normalizeFormId((req.body.formId || '').trim());
+  const rawFormId = typeof req.body.formId === 'string' ? req.body.formId.trim() : '';
+  const formId = normalizeFormId(rawFormId);
   const clientId = Number(req.body.clientId);
   const answers = req.body.answers;
 
-  if (!formId || !Number.isInteger(clientId) || !answers || typeof answers != 'object') {
+  if (!formId || !FORM_TITLES[formId] || !Number.isInteger(clientId) || !answers || typeof answers != 'object' || Array.isArray(answers)) {
     return res.status(400).json({ error: 'formId, valid clientId, and answers are required' });
   }
 
@@ -223,6 +224,9 @@ router.get('/:id', (req, res) => {
 // PATCH /records/:id -> Update an existing record's answers and/or status
 router.patch('/:id', (req, res) => {
   const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid record id'});
+  }
   const { answers, status } = req.body;
 
   const existing = db.prepare('SELECT id, staff_id, answers, status FROM records WHERE id = ?').get(id);

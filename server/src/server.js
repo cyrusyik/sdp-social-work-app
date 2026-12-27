@@ -82,6 +82,12 @@ app.use((err, _req, res, _next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({ error: 'Invalid JSON payload' });
   }
+  if (err?.name === 'MulterError') {
+    return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.message });
+  }
+  if (err?.status === 400){
+    return res.status(400).json({ error: err.message || 'Bad request' });
+  }
 
   console.error('Unhandled server error:', err);
   res.status(500).json({ error: 'Internal server error' });

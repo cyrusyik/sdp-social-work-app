@@ -195,7 +195,8 @@ router.get("/sessions", (req, res) => {
 });
 
 router.post("/sessions", (req, res) => {
-  const title = (req.body?.title || "新對話").trim() || "新對話";
+  const rawTitle = typeof req.body?.title === "string" ? req.body.title : "";
+  const title = rawTitle.trim().slice(0, 60) || "新對話";
   const result = db
     .prepare(
       `
@@ -293,6 +294,9 @@ router.patch("/sessions/:id", (req, res) => {
 
 router.get("/sessions/:id/messages", (req, res) => {
   const sessionId = Number(req.params.id);
+  if (!Number.isInteger(sessionId)) {
+    return res.status(400).json({ error: "Invalid session id" });
+  }
   const session = db
     .prepare(
       `
@@ -329,9 +333,15 @@ router.get("/sessions/:id/messages", (req, res) => {
 
 router.post("/sessions/:id/messages", async (req, res) => {
   const sessionId = Number(req.params.id);
-  const content = (req.body?.content || "").trim();
+  if (!Number.isInteger(sessionId)) {
+    return res.status(400).json({ error: "Invalid session id" });
+  }
+  const content = typeof req.body?.content === "string" ? req.body.content.trim() : "";
   if (!content) {
     return res.status(400).json({ error: "Message content is required" });
+  }
+  if (content.length > 2000) {
+    return res.status(400).json({ error: "Message too long (max 2000 characters)" });
   }
 
   const session = db
