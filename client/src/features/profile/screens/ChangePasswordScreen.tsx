@@ -83,7 +83,7 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <Screen scroll={false}>
+    <Screen>
       <ScreenHeader onBack={() => router.back()} style={styles.header}>
         <AppText preset="h1">更改密碼</AppText>
       </ScreenHeader>

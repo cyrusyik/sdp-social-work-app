@@ -106,6 +106,10 @@ interface CustomTextProps extends TextProps {
   preset: keyof typeof presets;
 }
 
+const baseStyle = {
+  includeFontPadding: false,
+} as const;
+
 export const AppText = ({
   preset,
   style,
@@ -115,7 +119,7 @@ export const AppText = ({
   const presetStyle = presets[preset] || presets.body1;
 
   return (
-    <Text style={[presetStyle, style]} {...props}>
+    <Text style={[baseStyle, presetStyle, style]} {...props}>
       {children}
     </Text>
   );

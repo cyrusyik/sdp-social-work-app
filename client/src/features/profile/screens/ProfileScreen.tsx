@@ -36,7 +36,7 @@ export const ProfileScreen = () => {
   };
 
   return (
-    <Screen scroll={false} contentStyle={{ gap: theme.spacing.lg }}>
+    <Screen scroll={false} bottomInset={false} contentStyle={{ gap: theme.spacing.lg }}>
       <AppText preset="h1">我的個人檔案</AppText>
       <View>
         <ProfileRow title="名稱" content={staff?.name ?? "—"} />

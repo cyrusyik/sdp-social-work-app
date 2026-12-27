@@ -25,7 +25,7 @@ export const TabScreenLayout = ({ children, style }: TabScreenLayoutProps) => (
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.colors.background, paddingTop: 24 },
+  container: { flex: 1, backgroundColor: theme.colors.background, paddingTop: theme.spacing.md },
   flex: { flex: 1 },
 });
 

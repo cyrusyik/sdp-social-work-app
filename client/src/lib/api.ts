@@ -5,7 +5,7 @@ import { Platform } from "react-native";
 import { endFlow } from "@/features/forms/utils/client-store";
 import { clearDraft } from "@/features/forms/utils/draft-store";
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL || (__DEV__ ? "http://localhost:3000" : "");
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || (__DEV__ ? Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://localhost:3000" : "");
 
 if (!API_URL) {
   throw new Error("EXPO_PUBLIC_API_URL must be configured for production builds");

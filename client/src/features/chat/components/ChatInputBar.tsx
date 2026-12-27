@@ -69,5 +69,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
     color: theme.colors.primaryText,
     fontFamily: "NotoSansHK-Regular",
+    includeFontPadding: false,
+    textAlignVertical: "center",
   },
 });

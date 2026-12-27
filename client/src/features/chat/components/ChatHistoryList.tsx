@@ -199,6 +199,7 @@ const styles = StyleSheet.create({
     color: theme.colors.primaryText,
     fontFamily: "NotoSansHK-Regular",
     paddingVertical: 0,
+    includeFontPadding: false,
   },
   listContent: {
     padding: theme.spacing.md,

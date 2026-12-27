@@ -29,7 +29,7 @@ export default function SelectClientScreen() {
 
   if (!getForm(formId)) {
     return (
-      <Screen>
+      <Screen bottomInset={false}>
         <AppText preset="body1">找不到表格</AppText>
         <Button label="返回" accessibilityLabel="返回" variant="secondary" onPress={() => router.back()} />
       </Screen>
@@ -42,7 +42,7 @@ export default function SelectClientScreen() {
   };
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} bottomInset={false}>
       <ScreenHeader onBack={() => router.back()} style={styles.header}>
         <AppText preset="h1">選擇案主</AppText>
       </ScreenHeader>

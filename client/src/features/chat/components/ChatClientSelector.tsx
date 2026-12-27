@@ -244,6 +244,7 @@ const styles = StyleSheet.create({
     color: theme.colors.primaryText,
     fontFamily: "NotoSansHK-Regular",
     paddingVertical: 0,
+    includeFontPadding: false,
   },
   resultsList: {
     maxHeight: 200,

@@ -195,14 +195,18 @@ export default function RecordDetailScreen() {
       <ScreenHeader
         onBack={() => router.back()}
         style={styles.header}
-        rightAction={
-          <NativeActionMenu
-            items={menuItems}
-            disabled={updatingStatus || deleting}
-          />
-        }
       >
-        <AppText preset="h2" style={{paddingBottom: theme.spacing.md}}>{record.formTitle}</AppText>
+        <View style={styles.titleBar}>
+          <AppText preset="h2" style={styles.title}>
+            {record.formTitle}
+          </AppText>
+          <View style={styles.menuButton}>
+            <NativeActionMenu
+              items={menuItems}
+              disabled={updatingStatus || deleting}
+            />
+          </View>
+        </View>
         <FormMetaBar items={metaItems} />
       </ScreenHeader>
 
@@ -229,5 +233,19 @@ const styles = StyleSheet.create({
   },
   scroll: { flex: 1 },
   scrollContent: { gap: theme.spacing.lg, paddingBottom: theme.spacing.xl },
-  header: { paddingHorizontal: 0},
+  header: { paddingHorizontal: 0 },
+  titleBar: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: theme.spacing.sm,
+  },
+  title: {
+    flex: 1,
+    flexShrink: 1,
+    paddingBottom: theme.spacing.md,
+  },
+  menuButton: {
+    flexShrink: 0,
+  },
 });

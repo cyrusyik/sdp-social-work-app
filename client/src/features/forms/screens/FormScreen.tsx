@@ -85,7 +85,6 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
     router.push("/forms/review");
   };
 
-  // wrapped in an arrow function: handleSubmit's event type doesn't match Pressable's
   const submit = () => handleSubmit(onValid)();
 
   // validate only the current page's sections before moving on
@@ -103,11 +102,8 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
 
   const buttonLabel = isLast ? "確認" : "下一頁";
 
-  //audio transcription context
 
   const [voiceOpen, setVoiceOpen] = useState(false);
-  const [transcript, setTranscript] = useState("");
-  const [showTranscript, setShowTranscript] = useState(false);
 
   const applyVoiceAnswers = (extracted: FieldValues) => {
     const current = getValues();
@@ -158,8 +154,7 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
           visible={voiceOpen}
           form={form}
           onClose = {() => setVoiceOpen(false)}
-          onSuccess={({ transcript: text, answers }) => {
-            setTranscript(text);
+          onSuccess={({ answers }) => {
             setVoiceOpen(false);
             applyVoiceAnswers(answers);
             Alert.alert("自動填表完成", "已將語音內容填入空白欄位，請核對內容後再提交。");
@@ -167,43 +162,6 @@ const FormContent = ({ formId, form, client, workerName}: FormContentProps) => {
         />
 
         <FormScrollContainer>
-          {transcript ? (
-            <View style={styles.transcriptCard}>
-              <Pressable
-                style={styles.transcriptHeader}
-                onPress={() => setShowTranscript((prev) => !prev)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showTranscript }}
-              >
-                <View style={styles.transcriptTitleRow}>
-                  <Icon
-                    name="DocumentTextIcon"
-                    size={18}
-                    color={theme.colors.primary}
-                  />
-                  <AppText preset="body2Bold" style={styles.transcriptTitle}>
-                    語音逐字稿
-                  </AppText>
-                </View>
-                <Icon
-                  name={showTranscript ? "ChevronUpIcon" : "ChevronDownIcon"}
-                  variant="mini"
-                  size={18}
-                  color={theme.colors.secondaryText}
-                />
-              </Pressable>
-
-              {showTranscript ? (
-                <AppText
-                  preset="body2"
-                  selectable
-                  style={styles.transcriptBody}
-                >
-                  {transcript}
-                </AppText>
-              ) : null}
-            </View>
-          ) : null}
 
           <DynamicFormRenderer page={page} control={control} />
 
@@ -244,32 +202,3 @@ export default function FormScreen() {
   // key: opening a different form resets the form state
   return <FormContent key={id} formId={id} form={form} client={client} workerName={workerName}/>;
 }
-
-const styles = StyleSheet.create({
-  transcriptCard: {
-    backgroundColor: theme.colors.white,
-    borderWidth: 1,
-    borderColor: theme.colors.stroke,
-    borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    gap: theme.spacing.sm,
-  },
-  transcriptHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  transcriptTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing.xs,
-  },
-  transcriptTitle: {
-    color: theme.colors.primary,
-  },
-  transcriptBody: {
-    color: theme.colors.secondary,
-    lineHeight: 20,
-  },
-});

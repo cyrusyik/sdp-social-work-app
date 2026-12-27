@@ -76,7 +76,7 @@ export const Input = ({
           editable={disabled}
           placeholderTextColor={disabled ? theme.colors.placeholderInactive : theme.colors.placeholderActive}
           multiline={multiline}
-          textAlignVertical="top"
+          textAlignVertical={multiline ? "top" : "center"}
         />
         {icon && iconPosition === "right" ? (
           <Icon name={icon} color={iconColor} variant={iconVariant} size={iconSize} />
@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: theme.typography.body1,
     padding: 0,
+    includeFontPadding: false,
   },
   errorStyle: {
     borderColor: theme.colors.alert,

@@ -146,6 +146,7 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.body1,
     lineHeight: LINE_HEIGHT,
     textAlignVertical: "top", // Android: start at the top
+    includeFontPadding: false,
     color: theme.colors.primaryText,
   },
   active: { backgroundColor: theme.colors.white },

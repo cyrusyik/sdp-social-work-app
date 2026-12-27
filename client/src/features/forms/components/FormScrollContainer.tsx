@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet } from "react-native";
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet } from "react-native";
 import { theme } from "@/theme/theme";
 
 /** Scrollable form body that keeps focused fields visible above the keyboard. */
 export function FormScrollContainer({ children }: { children: ReactNode }) {
-  const scroller = (
+  return (
     <ScrollView
       style={styles.flex}
       contentContainerStyle={styles.content}
@@ -18,16 +18,6 @@ export function FormScrollContainer({ children }: { children: ReactNode }) {
       </Pressable>
     </ScrollView>
   );
-
-  if (Platform.OS === "android") {
-    return (
-      <KeyboardAvoidingView style={styles.flex} behavior="height">
-        {scroller}
-      </KeyboardAvoidingView>
-    );
-  }
-
-  return scroller;
 }
 
 const styles = StyleSheet.create({

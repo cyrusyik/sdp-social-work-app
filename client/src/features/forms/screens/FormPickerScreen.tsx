@@ -22,7 +22,7 @@ export default function FormPickerScreen() {
   );
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} bottomInset={false}>
       <AppText preset="h1">選擇表格</AppText>
 
       <View accessibilityRole="radiogroup" style={styles.list}>

@@ -37,7 +37,8 @@ export const TabBarItem = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: theme.spacing.xl,
+    flex: 1,
+    paddingHorizontal: theme.spacing.sm,
     alignItems: "center",
     justifyContent: "center",
     gap: 2,

@@ -16,7 +16,7 @@ const TABS: Record<string, {label: string; icon: IconName}> = {
 
 export const TabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarProps) => {
   return (
-    <View style={[styles.container, {paddingBottom: insets.bottom}]}>
+    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, theme.spacing.xs) }]}>
       {state.routes.map((route, index) => {
         const tab = TABS[route.name];
         if (!tab) return null;                       // skip routes you didn't define
@@ -51,8 +51,9 @@ export const TabBar = ({ state, emitter, navigateToTab, insets }: BottomTabBarPr
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    justifyContent: "center",
-    gap: theme.spacing.xl,
+    alignItems: "center",
+    justifyContent: "space-around",
+    paddingHorizontal: theme.spacing.md,
     backgroundColor: theme.colors.white,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: theme.colors.stroke,

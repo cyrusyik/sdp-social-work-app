@@ -140,6 +140,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
     marginTop: theme.spacing.md,
     paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
     borderWidth: 1,
     borderColor: theme.colors.stroke,
     borderRadius: theme.radius.md,

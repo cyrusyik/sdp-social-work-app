@@ -62,6 +62,7 @@ export const PasswordInput = ({
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           secureTextEntry={!isPasswordVisible}
+          textAlignVertical="center"
         />
         {isPasswordVisible ? (
           <IconButton
@@ -124,6 +125,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: theme.typography.body1,
     padding: 0,
+    includeFontPadding: false,
   },
   errorStyle: {
     borderColor: theme.colors.alert,

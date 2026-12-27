@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { AppText } from "@/components/ui/atoms/AppText";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon } from "@/components/ui/atoms/Icon";
 import { IconButton } from "@/components/ui/atoms/IconButton";
 import { theme } from "@/theme/theme";
@@ -41,6 +42,7 @@ export function SelectFormDropdownSheet<T extends string>({
   emptyText = "沒有選項",
 }: SelectFormDropdownSheetProps<T>) {
   const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   // Keep the Modal mounted until the close animation finishes
   const [mounted, setMounted] = useState(visible);
@@ -95,7 +97,12 @@ export function SelectFormDropdownSheet<T extends string>({
           />
         </Animated.View>
 
-        <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
+        <Animated.View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom, theme.spacing.lg), transform: [{ translateY }] },
+          ]}
+        >
           <View style={styles.handle} />
 
           <View style={styles.header}>
@@ -167,7 +174,6 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    paddingBottom: 24,            // stand-in for the safe-area inset (home indicator)
   },
   handle: {
     alignSelf: "center",

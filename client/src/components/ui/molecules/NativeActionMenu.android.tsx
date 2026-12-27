@@ -43,9 +43,9 @@ export const NativeActionMenu = ({
           <RNHostView matchContents>
             <IconButton
               icon="EllipsisVerticalIcon"
-              size="md"
+              size="lg"
               accessibilityLabel={accessibilityLabel}
-              iconColor={theme.colors.secondaryText}
+              iconColor={theme.colors.primaryText}
               onPress={() => setExpanded(true)}
             />
           </RNHostView>

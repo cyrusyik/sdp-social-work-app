@@ -50,11 +50,11 @@ export function Button({
       : variant === "alert"
         ? theme.colors.alert
         : variant === "inline"
-          ? "none"
+          ? "transparent"
           : theme.colors.white;
   const buttonPaddingHorizontal = variant === "inline" ? 0 : 16;
   const textDecorationLine = variant === "inline" ? "underline" : "none";
-  const textMarginBlock = variant === "inline" ? 0 : 12;
+  const textMarginVertical = variant === "inline" ? 0 : 12;
   const buttonBorderWidth = variant === "inline" ? 0 : 1;
 
   return (
@@ -98,7 +98,7 @@ export function Button({
         preset={fontPreset}
         style={{
           color: iconColor,
-          marginBlock: textMarginBlock,
+          marginVertical: textMarginVertical,
           textDecorationLine: textDecorationLine,
         }}
       >

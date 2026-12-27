@@ -50,7 +50,7 @@ export const DateField = ({startDate, endDate, onStartDateChange, onEndDateChang
             onChangeText={(t) => onStartDateChange(formatDateInput(t))}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            textAlignVertical="top"
+            textAlignVertical="center"
             keyboardType='number-pad'
             maxLength={10}
           />
@@ -75,7 +75,7 @@ export const DateField = ({startDate, endDate, onStartDateChange, onEndDateChang
             onChangeText={(t) => onEndDateChange(formatDateInput(t))}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            textAlignVertical="top"
+            textAlignVertical="center"
             keyboardType='number-pad'
             maxLength={10}
           />
@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: theme.typography.tabular,
     padding: 0,
+    includeFontPadding: false,
     fontVariant: ['tabular-nums'],
     textAlign: 'left',
   },

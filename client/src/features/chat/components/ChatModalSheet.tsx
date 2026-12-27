@@ -33,6 +33,7 @@ import { ExistingClient } from "@/features/forms/utils/types";
 import { theme } from "@/theme/theme";
 import { PendingChatClient } from "@/features/chat/utils/chat-context";
 import { ChatMessagesSkeleton } from "@/features/chat/components/ChatSkeleton";
+import { useAndroidKeyboardInset } from "@/hooks/use-android-keyboard-inset";
 
 type ChatModalSheetProps = {
   visible: boolean;
@@ -72,6 +73,8 @@ export const ChatModalSheet = ({ visible, onClose, pendingClient, onPendingClien
   const [clientPickerOpen, setClientPickerOpen] = useState(false);
 
   const isIOS = Platform.OS === "ios";
+  const { keyboardVisible, extraBottomPadding, onContainerLayout } =
+    useAndroidKeyboardInset(visible, insets.bottom);
 
   // Load the most recent session (or create one) the first time the sheet opens
   useEffect(() => {
@@ -354,12 +357,8 @@ export const ChatModalSheet = ({ visible, onClose, pendingClient, onPendingClien
   };
 
 
-  const sheetBody = (
-    <KeyboardAvoidingView
-      style={styles.sheet}
-      behavior={isIOS ? "padding" : "height"}
-      keyboardVerticalOffset={isIOS ? 56 : 0}
-    >
+  const sheetContent = (
+    <>
       <View style={styles.handle} />
 
       <View style={styles.header}>
@@ -493,12 +492,23 @@ export const ChatModalSheet = ({ visible, onClose, pendingClient, onPendingClien
             onChangeText={setInput}
             onSend={() => handleSend()}
             sending={sending}
-            bottomInset={insets.bottom}
+            bottomInset={isIOS || !keyboardVisible ? insets.bottom : 0}
           />
         </View>
       ) : null}
-      
+    </>
+  );
+
+  const sheetBody = isIOS ? (
+    <KeyboardAvoidingView
+      style={styles.sheet}
+      behavior="padding"
+      keyboardVerticalOffset={56}
+    >
+      {sheetContent}
     </KeyboardAvoidingView>
+  ) : (
+    <View style={styles.sheet}>{sheetContent}</View>
   );
 
   return (
@@ -513,8 +523,14 @@ export const ChatModalSheet = ({ visible, onClose, pendingClient, onPendingClien
       {isIOS ? (
         sheetBody
       ) : (
-        <View style={styles.androidBackdrop}>
-          <Pressable style={styles.androidDismissArea} onPress={onClose} />
+        <View
+          style={[styles.androidBackdrop, { paddingBottom: extraBottomPadding }]}
+          onLayout={onContainerLayout}
+        >
+          <Pressable
+            style={[styles.androidDismissArea, { height: Math.max(48, insets.top + 12) }]}
+            onPress={onClose}
+          />
           <View style={styles.androidSheetWrapper}>{sheetBody}</View>
         </View>
       )}
