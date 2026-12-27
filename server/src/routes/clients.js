@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../db');
 
+const escapeLike = (str) => str.replace(/[\\%_]/g, '\\$&');
 const normalizeClientNames = (body = {}) => ({
   nameZh: (body.nameZh || '').trim(),
   nameEn: (body.nameEn || '').trim().replace(/\s+/g, ' ').toUpperCase(),
@@ -22,18 +23,21 @@ router.get('/', (req, res) => {
 
   const terms = q.split(/\s+/).filter(Boolean).slice(0, 10);
   const conditions = terms.map(
-    () => "((name_zh || ' ' || name_en) LIKE ? OR (name_zh || name_en) LIKE ?)"
+    () => "((name_zh || ' ' || name_en) LIKE ? ESCAPE '\\' OR (name_zh || name_en) LIKE ? ESCAPE '\\')"
   );
-  const params = terms.flatMap((term) => [`%${term}%`, `%${term}%`]);
+  const params = terms.flatMap((term) => {
+    const safe = `%${escapeLike(term)}%`;
+    return [safe, safe];
+  });
 
   const rows = db.prepare(`
     SELECT id, name_zh, name_en
     FROM clients
     WHERE ${conditions.join(' AND ')}
     ORDER BY id DESC
+    LIMIT 50
   `).all(...params);
 
-  // Convert database snake_case columns into the camelCase format the frontend expects
   const clients = rows.map((row) => ({
     id: String(row.id),
     nameZh: row.name_zh,
@@ -86,7 +90,9 @@ router.post('/', (req, res) => {
   if (!nameZh || !nameEn) {
     return res.status(400).json({ error: 'nameZh and nameEn are required'});
   }
-
+  if (nameZh.length > 20 || nameEn.length > 100) {
+    return res.status(400).json({ error: 'Client name is too long (max 20 chinese characters and 100 english characters)'})
+  }
   const duplicate = db.prepare(`
     SELECT id, name_zh, name_en
     FROM clients
@@ -125,7 +131,10 @@ router.patch('/:id', (req, res) => {
   if (!nameZh || !nameEn) {
     return res.status(400).json({ error: 'nameZh and nameEn are required' });
   }
-
+  if (nameZh.length > 20 || nameEn.length > 100) {
+    return res.status(400).json({ error: 'Client name is too long (max 20 chinese characters and 100 english characters)'})
+  }
+  
   const duplicate = db.prepare(`
     SELECT id
     FROM clients
