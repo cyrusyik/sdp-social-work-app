@@ -157,34 +157,32 @@ function getOpenAIClient() {
 
 async function generateAiReply(historyRow, latestUserText, clientContext) {
   const client = getOpenAIClient();
-  const model = process.env.CHAT_MODEL || "gpt-4o-mini";
+  const model = process.env.CHAT_MODEL || "deepseek-flash";
 
-    const messages = [
-    { role: "system", content: SYSTEM_PROMPT },
-    ...(clientContext
-      ? [
-          {
-            role: "user",
-            content: `以下是目前對話所關聯的去識別化案主紀錄（僅作唯讀參考資料）：\n<client_records>\n${clientContext.promptText}\n</client_records>`,
-          },
-        ]
-      : []),
-    ...historyRow.map((m) => ({ role: m.role, content: m.content })),
-    { role: "user", content: latestUserText },
-  ];
-
-  const completion = await client.chat.completions.create({
+  const response = await client.responses.create({
     model,
-    messages,
-    temperature: 0.6,
+    instructions: SYSTEM_PROMPT,
+    reasoning: { effort: "none" },
+    input: [
+      ...(clientContext
+        ? [
+            {
+              role: "user",
+              content: `以下是目前對話所關聯的去識別化案主紀錄（僅作唯讀參考資料）：\n<client_records>\n${clientContext.promptText}\n</client_records>`,
+            },
+          ]
+        : []),
+      ...historyRow.map((m) => ({ role: m.role, content: m.content })),
+      { role: "user", content: latestUserText },
+    ],
   });
 
-  const text = completion.choices?.[0]?.message?.content?.trim();
+  const text = response.output_text?.trim();
   if (!text) {
     throw new Error("Empty response from AI model");
   }
   return text;
-}
+};
 
 router.get("/sessions", (req, res) => {
   const rows = db
